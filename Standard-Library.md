@@ -3,13 +3,13 @@
 #####AST
 The type of AST nodes for Lux syntax.
 ```
-(deftype AST
+(type: AST
   (Meta Cursor (AST' (Meta Cursor))))
 ```
 
 #####AST'
 ```
-(deftype (AST' w)
+(type: (AST' w)
   (#BoolS Bool)
   (#IntS Int)
   (#RealS Real)
@@ -24,20 +24,20 @@ The type of AST nodes for Lux syntax.
 
 #####Analysis
 ```
-(deftype Analysis
+(type: Analysis
   (Meta [Type Cursor] Void))
 ```
 
 #####Bindings
 ```
-(deftype (Bindings k v)
+(type: (Bindings k v)
   {#counter Int
-  #mappings (List [k v])})
+   #mappings (List [k v])})
 ```
 
 #####Bool
 ```
-(deftype Bool
+(type: Bool
   (^ java.lang.Boolean))
 ```
 
@@ -45,13 +45,13 @@ The type of AST nodes for Lux syntax.
 The type of things whose type is unknown or undefined.
 Useful for expressions that cause errors or other "extraordinary" conditions.
 ```
-(deftype Bottom
+(type: Bottom
   (All [a] a))
 ```
 
 #####Char
 ```
-(deftype Char
+(type: Char
   (^ java.lang.Character))
 ```
 
@@ -61,58 +61,59 @@ It's provided to macros during their invocation, so they can access compiler dat
 
 Caveat emptor: Avoid fiddling with it, unless you know what you're doing.
 ```
-(deftype Compiler
+(type: Compiler
   {#info CompilerInfo
-  #source Source
-  #cursor Cursor
-  #modules (List [Text Module])
-  #envs (List Env)
-  #type-vars (Bindings Int Type)
-  #expected Type
-  #seed Int
-  #host Void})
+   #source Source
+   #cursor Cursor
+   #modules (List [Text Module])
+   #envs (List Scope)
+   #type-vars (Bindings Int Type)
+   #expected (Maybe Type)
+   #seed Int
+   #scope-type-vars (List Int)
+   #host Void})
 ```
 
 #####CompilerInfo
 ```
-(deftype CompilerInfo
+(type: CompilerInfo
   {#compiler-name Text
-  #compiler-version Text
-  #compiler-mode CompilerMode})
+   #compiler-version Text
+   #compiler-mode CompilerMode})
 ```
 
 #####CompilerMode
 ```
-(deftype CompilerMode
-  (#Release Unit)
-  (#Debug Unit)
-  (#Eval Unit))
+(type: CompilerMode
+  #Release
+  #Debug
+  #Eval)
 ```
 
 #####Cursor
 Cursors are for specifying the location of AST nodes in Lux files during compilation.
 ```
-(deftype Cursor
+(type: Cursor
   {#module Text
-  #line Int
-  #column Int})
+   #line Int
+   #column Int})
 ```
 
 #####DefData
 ```
-(deftype DefData
+(type: DefData
   [Type DefMeta Unit])
 ```
 
 #####DefMeta
 ```
-(deftype DefMeta
+(type: DefMeta
   (List [Ident DefMetaValue]))
 ```
 
 #####DefMetaValue
 ```
-(deftype #rec DefMetaValue
+(type: #rec DefMetaValue
   (#BoolM Bool)
   (#IntM Int)
   (#RealM Real)
@@ -125,56 +126,47 @@ Cursors are for specifying the location of AST nodes in Lux files during compila
 
 #####Either
 ```
-(deftype (Either l r)
+(type: (Either l r)
   (#Left l)
   (#Right r))
 ```
 
-#####Env
-```
-(deftype Env
-  {#name Text
-  #inner-closures Int
-  #locals (Bindings Text Analysis)
-  #closure (Bindings Text Analysis)})
-```
-
 #####Ident
 ```
-(deftype Ident
+(type: Ident
   [Text Text])
 ```
 
 #####Int
 ```
-(deftype Int
+(type: Int
   (^ java.lang.Long))
 ```
 
 #####List
 ```
-(deftype (List a)
+(type: (List a)
   #Nil
-  (#Cons [a (List a)]))
+  (#Cons a (List a)))
 ```
 
 #####Lux
 Computations that can have access to the state of the compiler.
 Those computations may also fail, or modify the state of the compiler.
 ```
-(deftype (Lux a)
+(type: (Lux a)
   (-> Compiler (Either Text [Compiler a])))
 ```
 
 #####Macro
 ```
-(deftype Macro
+(type: Macro
   (-> (List AST) (Lux (List AST))))
 ```
 
 #####Maybe
 ```
-(deftype (Maybe a)
+(type: (Maybe a)
   #None
   (#Some a))
 ```
@@ -182,36 +174,46 @@ Those computations may also fail, or modify the state of the compiler.
 #####Meta
 The type of things that can have meta-data of arbitrary types.
 ```
-(deftype (Meta m v)
+(type: (Meta m v)
   {#meta m
-  #datum v})
+   #datum v})
 ```
 
 #####Module
 ```
-(deftype Module
-  {#module-aliases (List [Text Text])
-  #defs (List [Text DefData])
-  #imports (List Text)
-  #tags (List [Text Int (List Ident) Bool Type])
-  #types (List [Text (List Ident) Bool Type])})
+(type: Module
+  {#module-hash Int
+   #module-aliases (List [Text Text])
+   #defs (List [Text DefData])
+   #imports (List Text)
+   #tags (List [Text Int (List Ident) Bool Type])
+   #types (List [Text (List Ident) Bool Type])})
 ```
 
 #####Real
 ```
-(deftype Real
+(type: Real
   (^ java.lang.Double))
+```
+
+#####Scope
+```
+(type: Scope
+  {#name (List Text)
+   #inner-closures Int
+   #locals (Bindings Text Analysis)
+   #closure (Bindings Text Analysis)})
 ```
 
 #####Source
 ```
-(deftype Source
+(type: Source
   (List (Meta Cursor Text)))
 ```
 
 #####Text
 ```
-(deftype Text
+(type: Text
   (^ java.lang.String))
 ```
 
@@ -219,49 +221,52 @@ The type of things that can have meta-data of arbitrary types.
 The type of things whose type doesn't matter.
 It can be used to write functions or data-structures that can take, or return anything.
 ```
-(deftype Top
+(type: Top
   (Ex [a] a))
 ```
 
 #####Type
 This type represents the data-structures that are used to specify types themselves.
 ```
-(deftype #rec Type
-  (#DataT [Text (List Type)])
-  (#VoidT Unit)
-  (#UnitT Unit)
-  (#SumT [Type Type])
-  (#ProdT [Type Type])
-  (#LambdaT [Type Type])
+(type: #rec Type
+  (#HostT Text (List Type))
+  #VoidT
+  #UnitT
+  (#SumT Type Type)
+  (#ProdT Type Type)
+  (#LambdaT Type Type)
   (#BoundT Int)
   (#VarT Int)
   (#ExT Int)
-  (#UnivQ [(List Type) Type])
-  (#ExQ [(List Type) Type])
-  (#AppT [Type Type])
-  (#NamedT [Ident Type]))
+  (#UnivQ (List Type) Type)
+  (#ExQ (List Type) Type)
+  (#AppT Type Type)
+  (#NamedT Ident Type))
 ```
 
 #####Unit
 ```
-(deftype Unit
+(type: Unit
   Unit)
 ```
 
 #####Void
 ```
-(deftype Void
+(type: Void
   Void)
 ```
 
 ###Macros
+#####$
+
+
 #####$_
 ```
 ## Right-association for the application of binary functions over variadic arguments.
-($_ Text:++ "Hello, " name ".\nHow are you?")
+($_ Text/++ "Hello, " name ".\nHow are you?")
 
 ## =>
-(Text:++ "Hello, " (Text:++ name ".\nHow are you?"))
+(Text/++ "Hello, " (Text/++ name ".\nHow are you?"))
 ```
 
 #####&
@@ -290,7 +295,7 @@ This type represents the data-structures that are used to specify types themselv
 #####:
 ```
 ## The type-annotation macro.
-(:! (List Int) (list 1 2 3))
+(: (List Int) (list 1 2 3))
 ```
 
 #####:!
@@ -302,10 +307,34 @@ This type represents the data-structures that are used to specify types themselv
 #####::
 ```
 ## Allows accessing the value of a structure's member.
-(:: Int/Show show)
+(:: Int/Codec@Text encode)
 
-## Also allows using that value as a function/method.
-(:: Int/Show (show 123))
+## Also allows using that value as a function.
+(:: Int/Codec@Text encode 123)
+```
+
+#####?
+```
+## Allows you to provide a default value that will be used
+## if a (Maybe x) value turns out to be #;Some.
+(? 20 (#;Some 10)) => 10
+
+(? 20 #;None) => 20
+```
+
+#####@doc
+```
+Creates code documentation, embedding text as comments and properly formatting the forms it's being given.
+
+## For Example:
+(@doc
+ "Allows arbitrary looping, using the \"recur\" form to re-start the loop.
+  Can be used in monadic code to create monadic loops."
+ (loop [count 0
+        x init]
+   (if (< 10 count)
+     (recur (inc count) (f x))
+     x)))
 ```
 
 #####@ident
@@ -315,12 +344,6 @@ This type represents the data-structures that are used to specify types themselv
 
 ## =>
 ["lux" "doc"]
-```
-
-#####@type
-```
-## Takes a type expression and returns it's representation as data-structure.
-(@type (All [a] (Maybe (List a))))
 ```
 
 #####All
@@ -339,12 +362,12 @@ This type represents the data-structures that are used to specify types themselv
 ```
 ## Existential quantification.
 (Ex [a]
-  [(Show a)
+  [(Codec Text a)
    a])
 
 ## A name can be provided, to specify a recursive type.
 (Ex Self [a]
-  [(Show a)
+  [(Codec Text a)
    a
    (List (Self a))])
 ```
@@ -363,17 +386,48 @@ This type represents the data-structures that are used to specify types themselv
 ## It's a special macro meant to be used with case.
 (case (: (List Int) (list 1 2 3))
   (\ (list x y z))
-  (#Some ($_ int:* x y z))
+  (#Some ($_ * x y z))
 
   _
   #None)
+```
+
+#####\=>
+```
+## Multi-level pattern matching.
+## Useful in situations where the result of a branch depends on further refinements on the values being matched.
+## For example:
+(case (split (size static) uri)
+  (\=> (#lux;Some[chunk uri']) [(Text/= static chunk) true])
+  (match-uri endpoint? parts' uri')
+
+  _
+  (#lux;Left(<> "Static part " (%t static) " doesn't match URI: " uri)))
+
+## Short-cuts can be taken when using boolean tests.
+## The example above can be rewritten as...
+(case (split (size static) uri)
+  (\=> (#lux;Some[chunk uri']) (Text/= static chunk))
+  (match-uri endpoint? parts' uri')
+
+  _
+  (#lux;Left(<> "Static part " (%t static) " doesn't match URI: " uri)))
+```
+
+#####\@
+```
+## Allows you to simultaneously bind and de-structure a value.
+(def: (hash (\@ set [a/Hash _]))
+  (List/fold (lambda [elem acc] (+ (:: a/Hash hash elem) acc))
+             0
+             (->List set)))
 ```
 
 #####\open
 ```
 ## Same as the "open" macro, but meant to be used as a pattern-matching macro for generating local bindings.
 ## Can optionally take a "prefix" text for the generated local bindings.
-(def #export (range (\open) from to)
+(def: #export (range (\open) from to)
   (All [a] (-> (Enum a) a a (List a)))
   (range' <= succ from to))
 ```
@@ -382,7 +436,7 @@ This type represents the data-structures that are used to specify types themselv
 ```
 ## Or-patterns.
 ## It's a special macro meant to be used with case.
-(deftype Weekday
+(type: Weekday
   (| #Monday
      #Tuesday
      #Wednesday
@@ -391,7 +445,7 @@ This type represents the data-structures that are used to specify types themselv
      #Saturday
      #Sunday))
 
-(def (weekend? day)
+(def: (weekend? day)
   (-> Weekday Bool)
   (case day
     (\or #Saturday #Sunday)
@@ -412,24 +466,26 @@ This type represents the data-structures that are used to specify types themselv
 #####\template
 ```
 ## It's similar to do-template, but meant to be used during pattern-matching.
-(def #export (beta-reduce env type)
+(def: (beta-reduce env type)
   (-> (List Type) Type Type)
   (case type
-    (\template [<tag>]
-     (<tag> members)
-     (<tag> (List:map (beta-reduce env) members)))
-    ([#;VariantT]
-     [#;TupleT])
+    (#;HostT name params)
+    (#;HostT name (List/map (beta-reduce env) params))
 
-    (\template [<tag>]
+    (	emplate [<tag>]
+     (<tag> left right)
+     (<tag> (beta-reduce env left) (beta-reduce env right)))
+    ([#;SumT] [#;ProdT])
+
+    (	emplate [<tag>]
      (<tag> left right)
      (<tag> (beta-reduce env left) (beta-reduce env right)))
     ([#;LambdaT]
      [#;AppT])
 
-    (\template [<tag>]
-     (<tag> env def)
-     (case env
+    (	emplate [<tag>]
+     (<tag> old-env def)
+     (case old-env
        #;Nil
        (<tag> env def)
 
@@ -439,7 +495,7 @@ This type represents the data-structures that are used to specify types themselv
      [#;ExQ])
 
     (#;BoundT idx)
-    (? type (at idx env))
+    (? type (list;at idx env))
 
     (#;NamedT name type)
     (beta-reduce env type)
@@ -451,29 +507,40 @@ This type represents the data-structures that are used to specify types themselv
 
 #####\~
 ```
-## Use global bindings with simple values, such as text, int, real, bool and char, in place for literals in patterns.
+## Use global defs with simple values, such as text, int, real, bool and char, in place of literals in patterns.
+## The definitions must be properly-qualified (though you may use one of the short-cuts Lux provides).
+(def: (empty?' node)
+  (All [K V] (-> (Node K V) Bool))
+  (case node
+    (\~ (#Base lux;clean-bitmap_))
+    true
+
+    _
+    false))
 ```
 
 #####^
 ```
-## Macro to treat classes as types.
+## Macro to treat host-types as Lux-types.
 (^ java.lang.Object)
+
+(^ java.util.List [java.lang.Long])
 ```
 
 #####_$
 ```
 ## Left-association for the application of binary functions over variadic arguments.
-(_$ Text:++ "Hello, " name ".\nHow are you?")
+(_$ Text/++ "Hello, " name ".\nHow are you?")
 
 ## =>
-(Text:++ (Text:++ "Hello, " name) ".\nHow are you?")
+(Text/++ (Text/++ "Hello, " name) ".\nHow are you?")
 ```
 
 #####`
 ```
 ## Hygienic quasi-quotation as a macro. Unquote (~) and unquote-splice (~@) must also be used as forms.
 ## All unprefixed macros will receive their parent module's prefix if imported; otherwise will receive the prefix of the module on which the quasi-quote is being used.
-(` (def (~ name)
+(` (def: (~ name)
      (lambda [(~@ args)]
        (~ body))))
 ```
@@ -481,29 +548,15 @@ This type represents the data-structures that are used to specify types themselv
 #####`'
 ```
 ## Unhygienic quasi-quotation as a macro. Unquote (~) and unquote-splice (~@) must also be used as forms.
-(`' (def (~ name)
+(`' (def: (~ name)
       (lambda [(~@ args)]
         (~ body))))
 ```
 
 #####and
 ```
+Short-circuiting "and"
 (and true false true) ## => false
-```
-
-#####as-code
-```
-Creates code documentation, embedding text as comments and properly formatting the forms it's being given.
-
-## For Example:
-(as-code
- "Allows arbitrary looping, using the \"recur\" form to re-start the loop.
-  Can be used in monadic code to create monadic loops."
- (loop [count 0
-        x init]
-   (if (not (< count 10))
-     x
-     (recur (inc count) (f x)))))
 ```
 
 #####case
@@ -512,31 +565,10 @@ Creates code documentation, embedding text as comments and properly formatting t
 ## Allows the usage of macros within the patterns to provide custom syntax.
 (case (: (List Int) (list 1 2 3))
   (#Cons x (#Cons y (#Cons z #Nil)))
-  (#Some ($_ int:* x y z))
+  (#Some ($_ * x y z))
 
   _
   #None)
-```
-
-#####case+
-```
-## Multi-level pattern matching.
-## Useful in situations where the result of a branch depends on further refinements on the values being matched.
-## For example:
-(case+ (textlux;split(textlux;sizestatic) uri)
-  (=> (#lux;Some[chunk uri']) (Text:= static chunk))
-  (match-uri endpoint? parts' uri')
-
-  _
-  (#lux;Left(<> "Static part \\"#{static}\\" doesn't match URI: #{uri}")))
-
-## Is the same as...
-(case+ (textlux;split(textlux;sizestatic) uri)
-  (=> (#lux;Some[chunk uri']) [(Text:= static chunk) true])
-  (match-uri endpoint? parts' uri')
-
-  _
-  (#lux;Left(<> "Static part \\"#{static}\\" doesn't match URI: #{uri}")))
 ```
 
 #####comment
@@ -555,71 +587,28 @@ Creates code documentation, embedding text as comments and properly formatting t
       "???")
 ```
 
-#####def
+#####def:
 ```
 ## Defines global constants/functions.
-(def (rejoin-pair pair)
+(def: (rejoin-pair pair)
   (-> [AST AST] (List AST))
   (let [[left right] pair]
     (list left right)))
-```
 
-#####defmacro
-```
-(defmacro #export (export tokens)
-  (return (map (: (-> AST AST) (lambda [token] (` (;_lux_export (~ token))))) tokens)))
-```
-
-#####defsig
-```
-## Definition of signatures ala ML.
-(defsig #export (Ord a)
-  (: (Eq a)
-     eq)
-  (: (-> a a Bool)
-     <)
-  (: (-> a a Bool)
-     <=)
-  (: (-> a a Bool)
-     >)
-  (: (-> a a Bool)
-     >=))
-```
-
-#####defstruct
-```
-## Definition of structures ala ML.
-(defstruct #export Int/Ord (Ord Int)
-  (def eq Int/Eq)
-  (def (< x y)
-    (_jvm_llt x y))
-  (def (<= x y)
-    (or (_jvm_llt x y)
-        (_jvm_leq x y)))
-  (def (> x y)
-    (_jvm_lgt x y))
-  (def (>= x y)
-    (or (_jvm_lgt x y)
-        (_jvm_leq x y))))
-```
-
-#####deftype
-```
-## The type-definition macro.
-(deftype (List a)
-  #Nil
-  (#Cons (, a (List a))))
+(def: branching-exponent
+  Int
+  5)
 ```
 
 #####do-template
 ```
 ## By specifying a pattern (with holes), and the input data to fill those holes, repeats the pattern as many times as necessary.
 (do-template [<name> <diff>]
-             [(def #export <name>
+             [(def: #export <name>
                 (-> Int Int)
-                (i+ <diff>))]
+                (+ <diff>))]
 
-             [inc 1]
+             [inc  1]
              [dec -1])
 ```
 
@@ -637,6 +626,14 @@ Creates code documentation, embedding text as comments and properly formatting t
 ```
 ## Accesses the value of a record at a given tag.
 (get@ #field my-record)
+
+## Can also work with multiple levels of nesting:
+(get@ [#foo #bar #baz] my-record)
+
+## And, if only the slot/path is given, generates an
+## accessor function:
+(let [getter (get@ [#foo #bar #baz])]
+  (getter my-record))
 ```
 
 #####if
@@ -651,41 +648,39 @@ Creates code documentation, embedding text as comments and properly formatting t
 ## Examples
 (;import lux
          (lux (control (monad #as M #refer #all))
-              (data (text #open ("text:" Text/Monoid))
-                    (list #open ("list:" List/Monad))
+              (data (text #open ("Text/" Text/Monoid))
+                    (list #open ("List/" List/Monad))
                     maybe
-                    (ident #open ("ident:" Ident/Show)))
+                    (ident #open ("Ident/" Ident/Codec@Text)))
               meta
               (meta ast))
-         (.. (type #open ("" Type/Eq Type/Show))))
+         (.. (type #open ("" Type/Eq))))
 
 (;import lux
          (lux (control ["M" monad #*])
-              (data [text "text:" Text/Monoid]
-                    [list "list:" List/Monad]
+              (data [text "Text/" Text/Monoid]
+                    [list "List/" List/Monad]
                     maybe
-                    [ident "ident:" Ident/Show])
+                    [ident "Ident/" Ident/Codec@Text])
               meta
               (meta ast))
-         (.. [type "" Type/Eq Type/Show]))
+         (.. [type "" Type/Eq]))
 ```
 
 #####lambda
 ```
 ## Syntax for creating functions.
 ## Allows for giving the function itself a name, for the sake of recursion.
-(def const
-  (All [a b] (-> a b a))
-  (lambda [x y] x))
+(: (All [a b] (-> a b a))
+   (lambda [x y] x))
 
-(def const
-  (All [a b] (-> a b a))
-  (lambda const [x y] x))
+(: (All [a b] (-> a b a))
+   (lambda const [x y] x))
 ```
 
 #####let
 ```
-## Establishes lexical-bindings (local variables).
+## Creates local bindings.
 ## Can (optionally) use pattern-matching macros when binding.
 (let [x (foo bar)
       y (baz quux)]
@@ -697,25 +692,25 @@ Creates code documentation, embedding text as comments and properly formatting t
 ## Controlled macro-expansion.
 ## Bind an arbitraty number of ASTs resulting from macro-expansion to local bindings.
 ## Wherever a binding appears, the bound ASTs will be spliced in there.
-(testing "AST operations & structures"
+(test: "AST operations & structures"
   (let% [<tests> (do-template [<expr> <text> <pattern>]
                    [(compare <pattern> <expr>)
-                    (compare <text> (:: astlux;AST/Show(show <expr>)))
-                    (compare true (:: astlux;AST/Eq(= <expr> <expr>)))]
+                    (compare <text> (:: AST/Show show <expr>))
+                    (compare true (:: AST/Eq = <expr> <expr>))]
 
-                   [(astlux;booltrue)                                     "true"       [["" -1 -1] (#lux;BoolStrue)]]
-                   [(astlux;boolfalse)                                    "false"      [_ (#lux;BoolSfalse)]]
-                   [(astlux;int123)                                       "123"        [_ (#lux;IntS123)]]
-                   [(astlux;real123.0)                                    "123.0"      [_ (#lux;RealS123.0)]]
-                   [(astlux;char#"\n")                                    "#\\"\\n\\"" [_ (#lux;CharS#"\n")]]
-                   [(astlux;text"\\n")                                    "\\"\\n\\""  [_ (#lux;TextS"\\n")]]
-                   [(astlux;tag["yolo" "lol"])                            "#yolo;lol"  [_ (#lux;TagS["yolo" "lol"])]]
-                   [(astlux;symbol["yolo" "lol"])                         "yolo;lol"   [_ (#lux;SymbolS["yolo" "lol"])]]
-                   [(astlux;form(list (astlux;booltrue) (astlux;int123)))     "(true 123)" (\ [_ (#lux;FormS(list [_ (#lux;BoolStrue)] [_ (#lux;IntS123)]))])]
-                   [(astlux;tuple(list (astlux;booltrue) (astlux;int123)))    "[true 123]" (\ [_ (#lux;TupleS(list [_ (#lux;BoolStrue)] [_ (#lux;IntS123)]))])]
-                   [(astlux;record(list [(astlux;booltrue) (astlux;int123)])) "{true 123}" (\ [_ (#lux;RecordS(list [[_ (#lux;BoolStrue)] [_ (#lux;IntS123)]]))])]
-                   [(astlux;local-tag"lol")                               "#lol"       [_ (#lux;TagS["" "lol"])]]
-                   [(astlux;local-symbol"lol")                            "lol"        [_ (#lux;SymbolS["" "lol"])]])]
+                   [(bool true)                             "true"       [["" -1 -1] (#lux;BoolStrue)]]
+                   [(bool false)                            "false"      [_ (#lux;BoolSfalse)]]
+                   [(int 123)                               "123"        [_ (#lux;IntS123)]]
+                   [(real 123.0)                            "123.0"      [_ (#lux;RealS123.0)]]
+                   [(char #"\n")                            "#\\"\\n\\"" [_ (#lux;CharS#"\n")]]
+                   [(text "\\n")                            "\\"\\n\\""  [_ (#lux;TextS"\\n")]]
+                   [(tag ["yolo" "lol"])                    "#yolo;lol"  [_ (#lux;TagS["yolo" "lol"])]]
+                   [(symbol ["yolo" "lol"])                 "yolo;lol"   [_ (#lux;SymbolS["yolo" "lol"])]]
+                   [(form (list (bool true) (int 123)))     "(true 123)" (\ [_ (#lux;FormS(list [_ (#lux;BoolStrue)] [_ (#lux;IntS123)]))])]
+                   [(tuple (list (bool true) (int 123)))    "[true 123]" (\ [_ (#lux;TupleS(list [_ (#lux;BoolStrue)] [_ (#lux;IntS123)]))])]
+                   [(record (list [(bool true) (int 123)])) "{true 123}" (\ [_ (#lux;RecordS(list [[_ (#lux;BoolStrue)] [_ (#lux;IntS123)]]))])]
+                   [(local-tag "lol")                       "#lol"       [_ (#lux;TagS["" "lol"])]]
+                   [(local-symbol "lol")                    "lol"        [_ (#lux;SymbolS["" "lol"])]])]
 
     (test-all <tests>)))
 ```
@@ -736,12 +731,25 @@ Creates code documentation, embedding text as comments and properly formatting t
 #####loop
 ```
 ## Allows arbitrary looping, using the "recur" form to re-start the loop.
-Can be used in monadic code to create monadic loops.
+## Can be used in monadic code to create monadic loops.
 (loop [count 0
        x init]
-  (if (not (< count 10))
-    x
-    (recur (inc count) (f x))))
+  (if (< 10 count)
+    (recur (inc count) (f x))
+    x))
+```
+
+#####macro:
+```
+(macro: #export (@ident tokens)
+  (case tokens
+    (\template [<tag>]
+     (\ (list [_ (<tag> [prefix name])]))
+     (return (list (` [(~ (text$ prefix)) (~ (text$ name))]))))
+    ([#;SymbolS] [#;TagS])
+
+    _
+    (fail "Wrong syntax for @ident")))
 ```
 
 #####open
@@ -750,14 +758,15 @@ Can be used in monadic code to create monadic loops.
 ## For example:
 (open Int/Number "i:")
 ## Will generate:
-(def i:+ (:: Int/Number +))
-(def i:- (:: Int/Number -))
-(def i:* (:: Int/Number *))
+(def: i:+ (:: Int/Number +))
+(def: i:- (:: Int/Number -))
+(def: i:* (:: Int/Number *))
 ...
 ```
 
 #####or
 ```
+Short-circuiting "or"
 (or true false true) ## => true
 ```
 
@@ -765,24 +774,86 @@ Can be used in monadic code to create monadic loops.
 ```
 ## Sets the value of a record at a given tag.
 (set@ #name "Lux" lang)
+
+## Can also work with multiple levels of nesting:
+(set@ [#foo #bar #baz] value my-record)
+
+## And, if only the slot/path and (optionally) the value are given, generates a
+## mutator function:
+(let [setter (set@ [#foo #bar #baz] value)]
+  (setter my-record))
+
+(let [setter (set@ [#foo #bar #baz])]
+  (setter value my-record))
+```
+
+#####sig:
+```
+## Definition of signatures ala ML.
+(sig: #export (Ord a)
+  (: (Eq a)
+     eq)
+  (: (-> a a Bool)
+     <)
+  (: (-> a a Bool)
+     <=)
+  (: (-> a a Bool)
+     >)
+  (: (-> a a Bool)
+     >=))
 ```
 
 #####struct
 ```
-Not meant to be used directly. Prefer "defstruct".
+Not meant to be used directly. Prefer "struct:".
+```
+
+#####struct:
+```
+## Definition of structures ala ML.
+(struct: #export Int/Ord (Ord Int)
+  (def: eq Int/Eq)
+  (def: (< test subject)
+    (lux;< test subject))
+  (def: (<= test subject)
+    (or (lux;< test subject)
+        (lux;= test subject)))
+  (def: (lux;> test subject)
+    (lux;> test subject))
+  (def: (lux;>= test subject)
+    (or (lux;> test subject)
+        (lux;= test subject))))
+```
+
+#####type
+```
+## Takes a type expression and returns it's representation as data-structure.
+(type (All [a] (Maybe (List a))))
+```
+
+#####type:
+```
+## The type-definition macro.
+(type: (List a)
+  #Nil
+  (#Cons a (List a)))
 ```
 
 #####update@
 ```
-## Modifies the value of a record at a given tag, based on some function (All [a] (-> a a)).
+## Modifies the value of a record at a given tag, based on some function.
 (update@ #age inc person)
-```
 
-#####using
-```
-## Opens up a structure and provides all the definitions as local bindings.
-(using Int/Ord
-  (< 5 10))
+## Can also work with multiple levels of nesting:
+(update@ [#foo #bar #baz] func my-record)
+
+## And, if only the slot/path and (optionally) the value are given, generates a
+## mutator function:
+(let [updater (update@ [#foo #bar #baz] func)]
+  (updater my-record))
+
+(let [updater (update@ [#foo #bar #baz])]
+  (updater func my-record))
 ```
 
 #####|
@@ -797,33 +868,171 @@ Not meant to be used directly. Prefer "defstruct".
 #####|>
 ```
 ## Piping macro.
-(|> elems (map ->text) (interpose " ") (foldL Text:++ ""))
+(|> elems (map ->Text) (interpose " ") (fold Text/++ ""))
 
 ## =>
-(foldL Text:++ ""
-                  (interpose " "
-                             (map ->text elems)))
+(fold Text/++ ""
+      (interpose " "
+                 (map ->Text elems)))
 ```
 
 #####|>.
 ```
 ## Similar to the piping macro, but rather than taking an initial object to work on, creates a function for taking it.
-(|> (map ->text) (interpose " ") (foldL Text:++ ""))
+(|> (map ->Text) (interpose " ") (fold Text/++ ""))
 ## =>
 (lambda [<something>]
-  (foldL Text:++ ""
+  (fold Text/++ ""
          (interpose " "
-                    (map ->text <something>))))
+                    (map ->Text <something>))))
 ```
 
 
 
 ###Values
+#####(% param subject)
+```
+Integer remainder.
+```
+`(-> Int Int Int)`
+
+#####(%. param subject)
+```
+Real remainder.
+```
+`(-> Real Real Real)`
+
+#####(* param subject)
+```
+Integer multiplication.
+```
+`(-> Int Int Int)`
+
+#####(*. param subject)
+```
+Real multiplication.
+```
+`(-> Real Real Real)`
+
+#####(+ param subject)
+```
+Integer addition.
+```
+`(-> Int Int Int)`
+
+#####(+. param subject)
+```
+Real addition.
+```
+`(-> Real Real Real)`
+
+#####(- param subject)
+```
+Integer substraction.
+```
+`(-> Int Int Int)`
+
+#####(-. param subject)
+```
+Real substraction.
+```
+`(-> Real Real Real)`
+
+#####(->Int n)
+`(-> Real Int)`
+
+#####(->Real n)
+`(-> Int Real)`
+
 #####.
 ```
 Function composition.
 ```
 `(All [a b c] (-> (-> b c) (-> a b) a c))`
+
+#####(/ param subject)
+```
+Integer division.
+```
+`(-> Int Int Int)`
+
+#####(/. param subject)
+```
+Real division.
+```
+`(-> Real Real Real)`
+
+#####(< test subject)
+```
+Integer less-than.
+```
+`(-> Int Int Bool)`
+
+#####(<. test subject)
+```
+Real less-than.
+```
+`(-> Real Real Bool)`
+
+#####(<= test subject)
+```
+Integer less-than-equal.
+```
+`(-> Int Int Bool)`
+
+#####(<=. test subject)
+```
+Real less-than-equal.
+```
+`(-> Real Real Bool)`
+
+#####(= test subject)
+```
+Integer equality.
+```
+`(-> Int Int Bool)`
+
+#####(=. test subject)
+```
+Real equality.
+```
+`(-> Real Real Bool)`
+
+#####(== left right)
+```
+## Tests whether the 2 values are identical (not just "equal").
+## This one should succeed:
+(let [value 5]
+  (== 5 5))
+
+## This one should fail:
+(== 5 (+ 2 3))
+```
+`(All [a] (-> a a Bool))`
+
+#####(> test subject)
+```
+Integer greater-than.
+```
+`(-> Int Int Bool)`
+
+#####(>. test subject)
+```
+Real greater-than.
+```
+`(-> Real Real Bool)`
+
+#####(>= test subject)
+```
+Integer greater-than-equal.
+```
+`(-> Int Int Bool)`
+
+#####(>=. test subject)
+```
+Real greater-than-equal.
+```
+`(-> Real Real Bool)`
 
 #####dec
 `(-> Int Int)`
@@ -832,10 +1041,37 @@ Function composition.
 `(-> Int Bool)`
 
 #####(id x)
+```
+Identity function. Does nothing to it's argument and just returns it.
+```
 `(All [a] (-> a a))`
 
 #####inc
 `(-> Int Int)`
+
+#####(max left right)
+```
+Integer maximum.
+```
+`(-> Int Int Int)`
+
+#####(max. left right)
+```
+Real minimum.
+```
+`(-> Real Real Real)`
+
+#####(min left right)
+```
+Integer minimum.
+```
+`(-> Int Int Int)`
+
+#####(min. left right)
+```
+Real minimum.
+```
+`(-> Real Real Real)`
 
 #####not
 `(-> Bool Bool)`
@@ -843,80 +1079,125 @@ Function composition.
 #####(odd? n)
 `(-> Int Bool)`
 
-#####splice-helper
-`(-> (List AST) (List AST) (List AST))`
-
 #lux/cli
 ###Types
-#####Option
+#####CLI
 ```
-(deftype (Option a)
+(type: (CLI a)
   (-> (lux;List lux;Text) (lux/data/error;Error [(lux;List lux;Text) a])))
 ```
 
+###Macros
+#####program:
+```
+## Defines the entry-point to a program (similar to the "main" function/method in other programming languages).
+## Can take a list of all the input parameters to the program, or can destructure them using CLI-option combinators from the lux/cli module.
+(program: all-args
+  (do IO/Monad
+    [foo init-program
+     bar (do-something all-args)]
+    (wrap [])))
 
+(program: (name)
+  (io (log! (Text/++ "Hello, " name))))
+
+(program: ([config config^])
+  (do IO/Monad
+    [data (init-program config)]
+    (do-something data)))
+```
 
 ###Structs
-#####Option/Applicative
-`(lux/control/applicative;Applicative Option)`
+#####CLI/Applicative
+`(lux/control/applicative;Applicative CLI)`
 
-#####Option/Functor
-`(lux/control/functor;Functor Option)`
+#####CLI/Functor
+`(lux/control/functor;Functor CLI)`
 
-#####Option/Monad
-`(lux/control/monad;Monad Option)`
+#####CLI/Monad
+`(lux/control/monad;Monad CLI)`
 
 ###Values
 #####(&^ optL optR)
-`(All [a b] (-> (Option a) (Option b) (Option [a b])))`
+```
+Sequencing combinator.
+```
+`(All [a b] (-> (CLI a) (CLI b) (CLI [a b])))`
 
-#####(*^ opt inputs)
-`(All [a] (-> (Option a) (Option (lux;List a))))`
+#####(*^ opt)
+```
+0-or-more combinator.
+```
+`(All [a] (-> (CLI a) (CLI (lux;List a))))`
 
 #####(+^ opt)
-`(All [a] (-> (Option a) (Option (lux;List a))))`
+```
+1-or-more combinator.
+```
+`(All [a] (-> (CLI a) (CLI (lux;List a))))`
 
-#####(?^ opt inputs)
-`(All [a] (-> (Option a) (Option (lux;Maybe a))))`
+#####(?^ opt)
+```
+Optionality combinator.
+```
+`(All [a] (-> (CLI a) (CLI (lux;Maybe a))))`
 
-#####(arg^ inputs)
-`(Option lux;Text)`
+#####(assert^ test message)
+`(-> lux;Bool lux;Text (CLI lux;Unit))`
 
-#####(assert^ test message inputs)
-`(-> lux;Bool lux;Text (Option lux;Unit))`
+#####end^
+```
+Ensures there are no more inputs.
+```
+`(CLI lux;Unit)`
 
-#####(default^ value option inputs)
-`(All [a] (-> a (Option a) (Option a)))`
+#####(flag^ names)
+```
+Checks that a given flag (with multiple possible names) is set.
+```
+`(-> (lux;List lux;Text) (CLI lux;Bool))`
 
-#####(end^ inputs)
-`(Option lux;Unit)`
+#####id^
+```
+Just returns the next input without applying any logic.
+```
+`(CLI lux;Text)`
 
-#####(flag^ names inputs)
-`(-> (lux;List lux;Text) (Option lux;Bool))`
+#####(not^ opt)
+`(All [a] (-> (CLI a) (CLI lux;Unit)))`
 
-#####(not^ opt inputs)
-`(All [a] (-> (Option a) (Option lux;Unit)))`
+#####(option^ names)
+```
+Checks that a given option (with multiple possible names) has a value.
+```
+`(-> (lux;List lux;Text) (CLI lux;Text))`
 
-#####(option^ names inputs)
-`(-> (lux;List lux;Text) (Option lux;Text))`
+#####(parse^ parser option)
+```
+Parses the next input with a parsing function.
+```
+`(All [a] (-> (-> lux;Text (lux/data/error;Error a)) (CLI lux;Text) (CLI a)))`
 
-#####(parse^ parser option inputs)
-`(All [a] (-> (-> lux;Text (lux/data/error;Error a)) (Option lux;Text) (Option a)))`
+#####(run opt inputs)
+`(All [a] (-> (CLI a) (lux;List lux;Text) (lux/data/error;Error a)))`
 
-#####(run-cli opt inputs)
-`(All [a] (-> (Option a) (lux;List lux;Text) (lux/data/error;Error a)))`
+#####(|^ optL optR)
+```
+Heterogeneous alternative combinator.
+```
+`(All [a b] (-> (CLI a) (CLI b) (CLI (| a b))))`
 
-#####(|^ optL optR inputs)
-`(All [a b] (-> (Option a) (Option b) (Option (| a b))))`
-
-#####(||^ opts inputs)
-`(All [a] (-> (lux;List (Option a)) (Option a)))`
+#####(||^ pl pr)
+```
+Homogeneous alternative combinator.
+```
+`(All [a] (-> (CLI a) (CLI a) (CLI a)))`
 
 #lux/codata/cont
 ###Types
 #####Cont
 ```
-(deftype (Cont a)
+(type: (Cont a)
   (All [b] (-> (-> a b) b)))
 ```
 
@@ -938,14 +1219,53 @@ Function composition.
 `(lux/control/monad;Monad Cont)`
 
 ###Values
-#####(! thunk)
-`(All [a] (-> (Cont a) a))`
-
 #####(call/cc f)
+```
+Call with current continuation.
+```
 `(All [a b c] (Cont (-> a (Cont b c)) (Cont a c)))`
 
-#####(run-cont l k)
-`(All [a b] (-> (Cont a b) (-> a b) b))`
+#####(run thunk)
+```
+Forces a continuation thunk to be evaluated.
+```
+`(All [a] (-> (Cont a) a))`
+
+#lux/codata/env
+###Types
+#####Env
+```
+(type: (Env r a)
+  (-> r a))
+```
+
+
+
+###Structs
+#####Env/Applicative
+`(All [a] (lux/control/applicative;Applicative (Env a)))`
+
+#####Env/Functor
+`(All [a] (lux/control/functor;Functor (Env a)))`
+
+#####Env/Monad
+`(All [a] (lux/control/monad;Monad (Env a)))`
+
+###Values
+#####ask
+```
+Get the value of the environment.
+```
+`(All [a] (Env a a))`
+
+#####(local change env-proc)
+```
+Run computation with a locally-modified environment.
+```
+`(All [a b] (-> (-> a a) (Env a b) (Env a b)))`
+
+#####(run env env-proc)
+`(All [a b] (-> a (Env a b) b))`
 
 #lux/codata/function
 
@@ -953,9 +1273,6 @@ Function composition.
 
 
 ###Structs
-#####Function/Category
-`(lux/control/category;Category (All [a b] (-> a b)))`
-
 #####Function/Monoid
 `(lux/control/monoid;Monoid (All [a] (-> a a)))`
 
@@ -970,7 +1287,7 @@ Function composition.
 ###Types
 #####IO
 ```
-(deftype (IO a)
+(type: (IO a)
   (-> lux;Void a))
 ```
 
@@ -995,36 +1312,14 @@ Function composition.
 `(lux/control/monad;Monad IO)`
 
 ###Values
-#####(run-io action)
+#####(run action)
 `(All [a] (-> (IO a) a))`
-
-#lux/codata/reader
-###Types
-#####Reader
-```
-(deftype (Reader r a)
-  (-> r a))
-```
-
-
-
-###Structs
-#####Reader/Applicative
-`(All [a] (lux/control/applicative;Applicative (Reader a)))`
-
-#####Reader/Functor
-`(All [a] (lux/control/functor;Functor (Reader a)))`
-
-#####Reader/Monad
-`(All [a] (lux/control/monad;Monad (Reader a)))`
-
-
 
 #lux/codata/state
 ###Types
 #####State
 ```
-(deftype (State s a)
+(type: (State s a)
   (-> s [s a]))
 ```
 
@@ -1041,14 +1336,35 @@ Function composition.
 `(All [a] (lux/control/monad;Monad (State a)))`
 
 ###Values
-#####(run-state state action)
-`(All [a b] (-> a (State a b) b))`
+#####get
+`(All [a] (State a a))`
+
+#####(local change action)
+```
+Run computation with a locally-modified state.
+```
+`(All [a b] (-> (-> a a) (State a b) (State a b)))`
+
+#####(put new-state)
+`(All [a] (-> a (State a lux;Unit)))`
+
+#####(run state action)
+`(All [a b] (-> a (State a b) [a b]))`
+
+#####(update change)
+`(All [a] (-> (-> a a) (State a lux;Unit)))`
+
+#####(use user)
+```
+Run function on current state.
+```
+`(All [a b] (-> (-> a b) (State a b)))`
 
 #lux/codata/stream
 ###Types
 #####Stream
 ```
-(deftype (Stream a)
+(type: (Stream a)
   (lux/codata/cont;Cont [a (Stream a)]))
 ```
 
@@ -1114,20 +1430,86 @@ Function composition.
 #####(unfold step init)
 `(All [a b] (-> (-> a [a b]) a (Stream b)))`
 
+#lux/concurrency/actor
+###Types
+#####Actor
+```
+(type: (Actor s m)
+  {#mailbox (lux/concurrency/stm;Var m)
+   #kill-signal (lux/concurrency/async;Async lux;Unit)
+   #obituary (lux/concurrency/async;Async [(lux;Maybe lux;Text) s (lux;List m)])})
+```
+
+#####Proc
+```
+(type: (Proc s m)
+  {#step (-> (Actor s m) m s (lux/concurrency/async;Async (lux/data/error;Error s)))
+   #end (-> (lux;Maybe lux;Text) s (lux/concurrency/async;Async lux;Unit))})
+```
+
+###Macros
+#####actor:
+```
+## Allows defining an actor, with a set of methods that can be called on it.
+## The methods can return asynchronous outputs.
+## The methods can access the actor's state through the *state* variable.
+## The methods can also access the actor itself through the *self* variable.
+(actor: #export Adder
+  Int
+
+  (method: (count! {to-add Int})
+    [Int Int]
+    (if (>= 0 to-add)
+      (do Async/Monad
+        [#let [new-state (+ to-add *state*)]]
+        (wrap (#lux;Right[new-state [*state* new-state]])))
+      (do Async/Monad
+        []
+        (wrap (#lux;Left"Can't add negative numbers!"))))))
+```
+
+
+
+###Values
+#####(alive? actor)
+`(All [a b] (-> (Actor a b) lux;Bool))`
+
+#####(keep-alive init proc)
+```
+Given initial-state and a procedure, launches and actor that will reboot if it dies of errors.
+However, it can still be killed.
+```
+`(All [a b] (-> a (Proc a b) (lux/codata/io;IO (Actor a b))))`
+
+#####kill
+```
+Immediately kills the given actor (if it's not already dead).
+```
+`(All [a b] (-> (Actor a b) (lux/codata/io;IO lux;Bool)))`
+
+#####(send message actor)
+`(All [a b] (-> b (Actor a b) (lux/concurrency/async;Async lux;Bool)))`
+
+#####(spawn init [proc on-death])
+```
+Given a procedure and initial state, launches an actor and returns it.
+```
+`(All [a b] (-> a (Proc a b) (lux/codata/io;IO (Actor a b))))`
+
 #lux/concurrency/async
 ###Types
 #####Async
 Represents values produced by asynchronous computations (unlike IO, which is synchronous).
 ```
-(deftype Async
+(type: Async
   (All [a] (^ lux.concurrency.async.JvmAsync a)))
 ```
 
 ###Macros
 #####async
 ```
-## Makes an uninitialized Async.
-(async)
+## Makes an uninitialized Async (in this case, of Unit).
+(async Unit)
 ```
 
 ###Structs
@@ -1141,43 +1523,76 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 `(lux/control/monad;Monad Async)`
 
 ###Values
-#####(&! left right)
+#####(&&^ f left right)
+```
+Merging combinator.
+```
+`(All [a] (-> (-> a a a) (Async a) (Async a) (Async a)))`
+
+#####(&^ left right)
+```
+Sequencing combinator.
+```
 `(All [a b] (-> (Async a) (Async b) (Async [a b])))`
 
+#####concurrency-level
+`lux;Int`
+
 #####(delay time value)
+```
+Delivers a value after a certain period has passed.
+```
 `(All [a] (-> lux;Int a (Async a)))`
 
 #####(future computation)
+```
+Runs computation on it's own process and returns an Async that will eventually host it's result.
+```
 `(All [a] (-> (lux/codata/io;IO a) (Async a)))`
 
-#####(query async)
+#####(poll async)
+```
+Checks whether an Async's value has already been resolved.
+```
 `(All [a] (-> (Async a) (lux;Maybe a)))`
 
 #####(resolve value async)
+```
+Sets an Async's value if it hasn't been done yet.
+```
 `(All [a] (-> a (Async a) (lux/codata/io;IO lux;Bool)))`
 
-#####(time-out! time async)
+#####(time-out^ time async)
 `(All [a] (-> lux;Int (Async a) (Async (lux;Maybe a))))`
 
 #####(wait time)
 `(-> lux;Int (Async lux;Unit))`
 
-#####(|! left right)
-`(All [a b] (-> (Async a) (Async b) (Async (lux;Either a b))))`
+#####(|^ left right)
+```
+Heterogeneous alternative combinator.
+```
+`(All [a b] (-> (Async a) (Async b) (Async (| a b))))`
+
+#####(||^ left right)
+```
+Homogeneous alternative combinator.
+```
+`(All [a] (-> (Async a) (Async a) (Async a)))`
 
 #lux/concurrency/frp
 ###Types
 #####Chan
 ```
-(deftype (Chan a)
+(type: (Chan a)
   (lux/concurrency/async;Async (lux;Maybe [a (Chan a)])))
 ```
 
 ###Macros
 #####chan
 ```
-## Makes an uninitialized Chan.
-(chan)
+## Makes an uninitialized Chan (in this case, of Unit).
+(chan Unit)
 ```
 
 ###Structs
@@ -1191,10 +1606,10 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 `(lux/control/monad;Monad Chan)`
 
 ###Values
-#####(->chan !x)
+#####(->Chan !x)
 `(All [a] (-> (lux/concurrency/async;Async a) (Chan a)))`
 
-#####(->list xs)
+#####(->List xs)
 `(All [a] (-> (Chan a) (lux/concurrency/async;Async (lux;List a))))`
 
 #####(close chan)
@@ -1203,34 +1618,109 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 #####(filter p xs)
 `(All [a] (-> (-> a lux;Bool) (Chan a) (Chan a)))`
 
-#####(foldL f init xs)
-`(All [a b] (-> (-> a b a) a (Chan b) (lux/concurrency/async;Async a)))`
+#####(fold f init xs)
+`(All [a b] (-> (-> b a (lux/concurrency/async;Async a)) a (Chan b) (lux/concurrency/async;Async a)))`
 
 #####(merge xss)
 `(All [a] (-> (lux;List (Chan a)) (Chan a)))`
 
 #####(no-dups eq xs)
+```
+Multiple consecutive equal values in the input channel will just be single values in the output channel.
+```
 `(All [a] (-> (lux/control/eq;Eq a) (Chan a) (Chan a)))`
 
 #####(pipe input output)
 `(All [a] (-> (Chan a) (Chan a) (lux/concurrency/async;Async lux;Unit)))`
 
-#####(poll time action)
-`(All [a] (-> lux;Int (lux/codata/io;IO a) (Chan a)))`
-
 #####(write value chan)
 `(All [a] (-> a (Chan a) (lux/codata/io;IO (lux;Maybe (Chan a)))))`
+
+#lux/concurrency/stm
+###Types
+#####STM
+```
+(type: (STM a)
+  (-> Tx [Tx a]))
+```
+
+#####Var
+```
+(type: Var
+  (All [a] (^ lux.concurrency.stm.JvmVar a)))
+```
+
+###Macros
+#####var
+
+
+###Structs
+#####STM/Applicative
+`(lux/control/applicative;Applicative STM)`
+
+#####STM/Functor
+`(lux/control/functor;Functor STM)`
+
+#####STM/Monad
+`(lux/control/monad;Monad STM)`
+
+###Values
+#####(commit stm-proc)
+```
+Commits a transaction and returns its result (asynchronously).
+
+Note that a transaction may be re-run an indeterminate number of times if other transactions involving the same variables successfully commit first.
+
+For this reason, it's important to note that transactions must be free from side-effects, such as I/O.
+```
+`(All [a] (-> (STM a) (lux/concurrency/async;Async a)))`
+
+#####(follow id target)
+```
+Creates a channel (identified by a given text) that will receive all changes to the value of the given var.
+```
+`(All [a] (-> lux;Text (Var a) (lux/concurrency/frp;Chan a)))`
+
+#####(read var)
+`(All [a] (-> (Var a) (STM a)))`
+
+#####(read! var)
+```
+Reads var immediately, without going through a transaction.
+```
+`(All [a] (-> (Var a) (lux/codata/io;IO a)))`
+
+#####(swap! f var)
+```
+Compare-And-Swap (CAS).
+```
+`(All [a] (-> (-> a a) (Var a) (lux/concurrency/async;Async [a a])))`
+
+#####unfollow
+`(All [a] (-> lux;Text (Var a) (lux/codata/io;IO lux;Unit)))`
+
+#####(update f var)
+`(All [a] (-> (-> a a) (Var a) (STM [a a])))`
+
+#####(write value var)
+`(All [a] (-> a (Var a) (STM lux;Unit)))`
+
+#####(write! value var)
+```
+Writes value to var immediately, without going through a transaction.
+```
+`(All [a] (-> a (Var a) (lux/codata/io;IO lux;Unit)))`
 
 #lux/control/applicative
 ###Types
 #####Applicative
 ```
-(defsig (Applicative f)
+(sig: (Applicative f)
   (: (lux/control/functor;Functor f)
      functor)
-  (: (All [b] (-> a (f a)))
+   (: (All [b] (-> a (f a)))
      wrap)
-  (: (All [b c] (-> (f (-> a b)) (f a) (f b)))
+   (: (All [b c] (-> (f (-> a b)) (f a) (f b)))
      apply))
 ```
 
@@ -1244,10 +1734,10 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 ###Types
 #####Bounded
 ```
-(defsig (Bounded a)
+(sig: (Bounded a)
   (: a
      top)
-  (: a
+   (: a
      bottom))
 ```
 
@@ -1257,33 +1747,35 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 
 
 
-#lux/control/category
+#lux/control/codec
 ###Types
-#####Category
+#####Codec
 ```
-(defsig (Category cat)
-  (: (All [b] (cat a a))
-     id)
-  (: (All [b c d] (-> (cat b c) (cat a b) (cat a c)))
-     .))
+(sig: (Codec m a)
+  (: (-> a m)
+     encode)
+   (: (-> m (lux/data/error;Error a))
+     decode))
 ```
 
 
 
 
 
-
+###Values
+#####(<.> (\open "bc:") (\open "ab:"))
+`(All [a b c] (-> (Codec c b) (Codec b a) (Codec c a)))`
 
 #lux/control/comonad
 ###Types
 #####CoMonad
 ```
-(defsig (CoMonad w)
+(sig: (CoMonad w)
   (: (lux/control/functor;Functor w)
      functor)
-  (: (All [b] (-> (w a) a))
+   (: (All [b] (-> (w a) a))
      unwrap)
-  (: (All [b] (-> (w a) (w (w a))))
+   (: (All [b] (-> (w a) (w (w a))))
      split))
 ```
 
@@ -1291,7 +1783,7 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 #####be
 ```
 ## A co-monadic parallel to the "do" macro.
-(let [square (lambda [n] (i:* n n))]
+(let [square (lambda [n] (* n n))]
   (be Stream/CoMonad
     [inputs (iterate inc 2)]
     (square (head inputs))))
@@ -1305,12 +1797,12 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 ###Types
 #####Enum
 ```
-(defsig (Enum e)
+(sig: (Enum e)
   (: (lux/control/ord;Ord e)
      ord)
-  (: (-> e e)
+   (: (-> e e)
      succ)
-  (: (-> e e)
+   (: (-> e e)
      pred))
 ```
 
@@ -1326,7 +1818,7 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 ###Types
 #####Eq
 ```
-(defsig (Eq a)
+(sig: (Eq a)
   (: (-> a a lux;Bool)
      =))
 ```
@@ -1341,35 +1833,22 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 ###Types
 #####Fold
 ```
-(defsig (Fold F)
-  (: (All [b c] (-> (-> a b a) a (F b) a))
-     foldL)
+(sig: (Fold F)
   (: (All [b c] (-> (-> b a a) a (F b) a))
-     foldR))
+     fold))
 ```
 
 
 
 
 
-###Values
-#####(empty? fold xs)
-`(All [a b] (-> (Fold a) (a b) lux;Bool))`
 
-#####(fold (\open) (\open) xs)
-`(All [a b] (-> (lux/control/monoid;Monoid b) (Fold a) (a b) b))`
-
-#####(member? (\open) (\open) xs x)
-`(All [a b] (-> (lux/control/eq;Eq b) (Fold a) (a b) b lux;Bool))`
-
-#####(size (\open) xs)
-`(All [a b] (-> (Fold a) (a b) lux;Int))`
 
 #lux/control/functor
 ###Types
 #####Functor
 ```
-(defsig (Functor f)
+(sig: (Functor f)
   (: (All [b c] (-> (-> a b) (f a) (f b)))
      map))
 ```
@@ -1384,8 +1863,10 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 ###Types
 #####Hash
 ```
-(defsig (Hash a)
-  (: (-> a lux;Int)
+(sig: (Hash a)
+  (: (lux/control/eq;Eq a)
+     eq)
+   (: (-> a lux;Int)
      hash))
 ```
 
@@ -1399,10 +1880,10 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 ###Types
 #####Monad
 ```
-(defsig (Monad m)
+(sig: (Monad m)
   (: (lux/control/applicative;Applicative m)
      applicative)
-  (: (All [b] (-> (m (m a)) (m a)))
+   (: (All [b] (-> (m (m a)) (m a)))
      join))
 ```
 
@@ -1416,20 +1897,11 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
   (wrap (f3 z)))
 ```
 
-#####|>%
-```
-## Just like the piping macro, but for monadic operations.
-(|>% IO/Monad
-     (make-chat-manager conn)
-     (open-chat user-id)
-     (send-message message))
-```
-
 
 
 ###Values
-#####(foldL% monad f init xs)
-`(All [a b c] (-> (Monad a) (-> b c (a b)) b (lux;List c) (a b)))`
+#####(fold% monad f init xs)
+`(All [a b c] (-> (Monad a) (-> c b (a b)) b (lux;List c) (a b)))`
 
 #####(map% monad f xs)
 `(All [a b c] (-> (Monad a) (-> b (a c)) (lux;List b) (a (lux;List c))))`
@@ -1441,10 +1913,10 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 ###Types
 #####Monoid
 ```
-(defsig (Monoid a)
+(sig: (Monoid a)
   (: a
      unit)
-  (: (-> a a a)
+   (: (-> a a a)
      ++))
 ```
 
@@ -1458,27 +1930,25 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 ###Types
 #####Number
 ```
-(defsig (Number n)
+(sig: (Number n)
   (: (lux/control/ord;Ord n)
      ord)
-  (: (-> n n n)
+   (: (-> n n n)
      +)
-  (: (-> n n n)
+   (: (-> n n n)
      -)
-  (: (-> n n n)
+   (: (-> n n n)
      *)
-  (: (-> n n n)
+   (: (-> n n n)
      /)
-  (: (-> n n n)
+   (: (-> n n n)
      %)
-  (: (-> n n)
+   (: (-> n n)
      negate)
-  (: (-> n n)
+   (: (-> n n)
      signum)
-  (: (-> n n)
-     abs)
-  (: (-> lux;Int n)
-     from-int))
+   (: (-> n n)
+     abs))
 ```
 
 
@@ -1491,16 +1961,16 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 ###Types
 #####Ord
 ```
-(defsig (Ord a)
+(sig: (Ord a)
   (: (lux/control/eq;Eq a)
      eq)
-  (: (-> a a lux;Bool)
+   (: (-> a a lux;Bool)
      <)
-  (: (-> a a lux;Bool)
+   (: (-> a a lux;Bool)
      <=)
-  (: (-> a a lux;Bool)
+   (: (-> a a lux;Bool)
      >)
-  (: (-> a a lux;Bool)
+   (: (-> a a lux;Bool)
      >=))
 ```
 
@@ -1515,38 +1985,163 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 #####(min ord x y)
 `(All [a] (-> (Ord a) a a a))`
 
-#####(ord$ eq <)
+#####(ord eq <)
 `(All [a] (-> (lux/control/eq;Eq a) (-> a a lux;Bool) (Ord a)))`
 
-#lux/control/read
+#lux/data/array
 ###Types
-#####Read
+#####Array
 ```
-(defsig (Read a)
-  (: (-> lux;Text (lux/data/error;Error a))
-     read))
-```
-
-
-
-
-
-
-
-#lux/control/show
-###Types
-#####Show
-```
-(defsig (Show a)
-  (: (-> a lux;Text)
-     show))
+(type: (Array a)
+  (^ #Array a))
 ```
 
 
 
+###Structs
+#####(Array/Eq (\open "a:"))
+`(All [a] (-> (lux/control/eq;Eq a) (lux/control/eq;Eq (Array a))))`
+
+#####Array/Fold
+`(lux/control/fold;Fold Array)`
+
+#####Array/Functor
+`(lux/control/functor;Functor Array)`
+
+#####Array/Monoid
+`(All [a] (lux/control/monoid;Monoid (Array a)))`
+
+###Values
+#####(->List array)
+`(All [a] (-> (Array a) (lux;List a)))`
+
+#####(clone xs)
+`(All [a] (-> (Array a) (Array a)))`
+
+#####(copy length src-start src-array dest-start dest-array)
+`(All [a] (-> lux;Int lux;Int (Array a) lux;Int (Array a) (Array a)))`
+
+#####(filter p xs)
+`(All [a] (-> (-> a lux;Bool) (Array a) (Array a)))`
+
+#####(get i xs)
+`(All [a] (-> lux;Int (Array a) (lux;Maybe a)))`
+
+#####(indices array)
+```
+Produces all the valid indices for a given array.
+```
+`(All [a] (-> (Array a) (lux;List lux;Int)))`
+
+#####(new size)
+`(All [a] (-> lux;Int (Array a)))`
+
+#####(occupied array)
+```
+Finds out how many cells in an array are occupied.
+```
+`(All [a] (-> (Array a) lux;Int))`
+
+#####(put i x xs)
+`(All [a] (-> lux;Int a (Array a) (Array a)))`
+
+#####(remove i xs)
+`(All [a] (-> lux;Int (Array a) (Array a)))`
+
+#####(size xs)
+`(All [a] (-> (Array a) lux;Int))`
+
+#####(some f xs)
+`(All [a b] (-> (-> a (lux;Maybe b)) (Array a) (lux;Maybe b)))`
+
+#####(some+ f xs)
+```
+Just like 'some', but with access to the index of each value.
+```
+`(All [a b] (-> (-> lux;Int a (lux;Maybe b)) (Array a) (lux;Maybe b)))`
+
+#####(vacant array)
+```
+Finds out how many cells in an array are vacant.
+```
+`(All [a] (-> (Array a) lux;Int))`
+
+#lux/data/bit
 
 
 
+
+
+
+###Values
+#####(& param subject)
+```
+Bit and.
+```
+`(-> lux;Int lux;Int lux;Int)`
+
+#####(<< param subject)
+```
+Bit shift-left.
+```
+`(-> lux;Int lux;Int lux;Int)`
+
+#####(>> param subject)
+```
+Bit shift-right.
+```
+`(-> lux;Int lux;Int lux;Int)`
+
+#####(>>> param subject)
+```
+Bit unsigned-shift-right.
+```
+`(-> lux;Int lux;Int lux;Int)`
+
+#####(^ param subject)
+```
+Bit xor.
+```
+`(-> lux;Int lux;Int lux;Int)`
+
+#####(clear idx input)
+```
+Clear bit at given index.
+```
+`(-> lux;Int lux;Int lux;Int)`
+
+#####(count subject)
+```
+Count the number of 1s in a bit-map.
+```
+`(-> lux;Int lux;Int)`
+
+#####(flip idx input)
+```
+Flip bit at given index.
+```
+`(-> lux;Int lux;Int lux;Int)`
+
+#####(set idx input)
+```
+Set bit at given index.
+```
+`(-> lux;Int lux;Int lux;Int)`
+
+#####(set? idx input)
+`(-> lux;Int lux;Int lux;Bool)`
+
+#####(| param subject)
+```
+Bit or.
+```
+`(-> lux;Int lux;Int lux;Int)`
+
+#####~
+```
+Bit negation.
+```
+`(-> lux;Int lux;Int)`
 
 #lux/data/bool
 
@@ -1557,20 +2152,21 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 #####And/Monoid
 `(lux/control/monoid;Monoid lux;Bool)`
 
+#####Bool/Codec@Text
+`(lux/control/codec;Codec lux;Text lux;Bool)`
+
 #####Bool/Eq
 `(lux/control/eq;Eq lux;Bool)`
-
-#####Bool/Read
-`(lux/control/read;Read lux;Bool)`
-
-#####Bool/Show
-`(lux/control/show;Show lux;Bool)`
 
 #####Or/Monoid
 `(lux/control/monoid;Monoid lux;Bool)`
 
 ###Values
 #####comp
+```
+Generates the complement of a predicate.
+That is a predicate that returns the oposite of the original predicate.
+```
 `(All [a] (-> (-> a lux;Bool) a lux;Bool))`
 
 #lux/data/char
@@ -1579,27 +2175,107 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 
 
 ###Structs
+#####Char/Codec@Text
+`(lux/control/codec;Codec lux;Text lux;Char)`
+
 #####Char/Eq
 `(lux/control/eq;Eq lux;Char)`
+
+#####Char/Hash
+`(lux/control/hash;Hash lux;Char)`
 
 #####Char/Ord
 `(lux/control/ord;Ord lux;Char)`
 
-#####Char/Show
-`(lux/control/show;Show lux;Char)`
-
 ###Values
-#####(->text c)
+#####(->Text x)
 `(-> lux;Char lux;Text)`
 
-#####(white-space? c)
+#####(space? x)
+```
+Checks whether the character is white-space.
+```
 `(-> lux;Char lux;Bool)`
+
+#lux/data/dict
+###Types
+#####Dict
+A dictionary implemented as a Hash-Array Mapped Trie (HAMT).
+```
+(type: (Dict k v)
+  {#hash (lux/control/hash;Hash k)
+   #root (Node k v)})
+```
+
+
+
+###Structs
+#####(Dict/Eq v/Eq)
+`(All [a b] (-> (lux/control/eq;Eq b) (lux/control/eq;Eq (Dict a b))))`
+
+###Values
+#####(contains? key table)
+`(All [a b] (-> a (Dict a b) lux;Bool))`
+
+#####empty?
+`(All [a b] (-> (Dict a b) lux;Bool))`
+
+#####(entries [K/Hash node])
+`(All [a b] (-> (Dict a b) (lux;List [a b])))`
+
+#####(get key [K/Hash node])
+`(All [a b] (-> a (Dict a b) (lux;Maybe b)))`
+
+#####keys
+`(All [a b] (-> (Dict a b) (lux;List a)))`
+
+#####(merge dict1 dict2)
+`(All [a b] (-> (Dict a b) (Dict a b) (Dict a b)))`
+
+#####(merge-with f dict1 dict2)
+`(All [a b] (-> (-> b b b) (Dict a b) (Dict a b) (Dict a b)))`
+
+#####(new K/Hash)
+`(All [a b] (-> (lux/control/hash;Hash a) (Dict a b)))`
+
+#####(put key val [K/Hash node])
+`(All [a b] (-> a b (Dict a b) (Dict a b)))`
+
+#####(put~ key val table)
+```
+Only puts the KV-pair if the key is not already present.
+```
+`(All [a b] (-> a b (Dict a b) (Dict a b)))`
+
+#####(re-bind from-key to-key dict)
+`(All [a b] (-> a a (Dict a b) (Dict a b)))`
+
+#####(remove key [K/Hash node])
+`(All [a b] (-> a (Dict a b) (Dict a b)))`
+
+#####(select keys (\@ old-dict [K/Hash _]))
+```
+Creates a sub-set of the given dict, with only the specified keys.
+```
+`(All [a b] (-> (lux;List a) (Dict a b) (Dict a b)))`
+
+#####size
+`(All [a b] (-> (Dict a b) lux;Int))`
+
+#####(update key f table)
+```
+Transforms the value located at key (if available), using the given function.
+```
+`(All [a b] (-> a (-> b b) (Dict a b) (Dict a b)))`
+
+#####values
+`(All [a b] (-> (Dict a b) (lux;List b)))`
 
 #lux/data/error
 ###Types
 #####Error
 ```
-(deftype (Error a)
+(type: (Error a)
   (lux;Either lux;Text a))
 ```
 
@@ -1621,7 +2297,7 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 ###Types
 #####Id
 ```
-(deftype (Id a)
+(type: (Id a)
   a)
 ```
 
@@ -1648,17 +2324,20 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 
 
 ###Structs
+#####Ident/Codec@Text
+`(lux/control/codec;Codec lux;Text lux;Ident)`
+
 #####Ident/Eq
 `(lux/control/eq;Eq lux;Ident)`
 
-#####Ident/Show
-`(lux/control/show;Show lux;Ident)`
+#####Ident/Hash
+`(lux/control/hash;Hash lux;Ident)`
 
 ###Values
-#####(module [left right])
+#####(module [module name])
 `(-> lux;Ident lux;Text)`
 
-#####(name [left right])
+#####(name [module name])
 `(-> lux;Ident lux;Text)`
 
 #lux/data/list
@@ -1668,9 +2347,9 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 #####zip
 ```
 ## Create list zippers with the specified number of input lists.
-(def #export zip2 (zip 2))
+(def: #export zip2 (zip 2))
 
-(def #export zip3 (zip 3))
+(def: #export zip3 (zip 3))
 
 ((zip 3) xs ys zs)
 ```
@@ -1722,14 +2401,17 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 #####(filter p xs)
 `(All [a] (-> (-> a lux;Bool) (lux;List a) (lux;List a)))`
 
+#####(head xs)
+`(All [a] (-> (lux;List a) (lux;Maybe a)))`
+
 #####(interpose sep xs)
 `(All [a] (-> a (lux;List a) (lux;List a)))`
 
 #####(iterate f x)
 `(All [a] (-> (-> a (lux;Maybe a)) a (lux;List a)))`
 
-#####(member? eq xs x)
-`(All [a] (-> (lux/control/eq;Eq a) (lux;List a) a lux;Bool))`
+#####(member? eq x xs)
+`(All [a] (-> (lux/control/eq;Eq a) a (lux;List a) lux;Bool))`
 
 #####(partition p xs)
 `(All [a] (-> (-> a lux;Bool) (lux;List a) [(lux;List a) (lux;List a)]))`
@@ -1755,8 +2437,14 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 #####(split n xs)
 `(All [a] (-> lux;Int (lux;List a) [(lux;List a) (lux;List a)]))`
 
+#####(split-all n xs)
+`(All [a] (-> lux;Int (lux;List a) (lux;List (lux;List a))))`
+
 #####(split-with p xs)
 `(All [a] (-> (-> a lux;Bool) (lux;List a) [(lux;List a) (lux;List a)]))`
+
+#####(tail xs)
+`(All [a] (-> (lux;List a) (lux;Maybe (lux;List a))))`
 
 #####(take n xs)
 `(All [a] (-> lux;Int (lux;List a) (lux;List a)))`
@@ -1779,6 +2467,9 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 #####Maybe/Applicative
 `(lux/control/applicative;Applicative lux;Maybe)`
 
+#####(Maybe/Eq a/Eq)
+`(All [a] (-> (lux/control/eq;Eq a) (lux/control/eq;Eq (lux;Maybe a))))`
+
 #####Maybe/Functor
 `(lux/control/functor;Functor lux;Maybe)`
 
@@ -1788,26 +2479,36 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 #####Maybe/Monoid
 `(All [a] (lux/control/monoid;Monoid (lux;Maybe a)))`
 
-###Values
-#####(? else maybe)
-`(All [a] (-> a (lux;Maybe a) a))`
+
 
 #lux/data/number
 
 
 ###Macros
 #####@bin
-
+```
+## Given syntax for a binary number, generates an Int.
+(@bin "11001001")
+```
 
 #####@hex
-
+```
+## Given syntax for a hexadecimal number, generates an Int.
+(@hex "deadBEEF")
+```
 
 #####@oct
-
+```
+## Given syntax for an octal number, generates an Int.
+(@oct "0615243")
+```
 
 ###Structs
 #####Int/Bounded
 `(lux/control/bounded;Bounded lux;Int)`
+
+#####Int/Codec@Text
+`(lux/control/codec;Codec lux;Text lux;Int)`
 
 #####Int/Enum
 `(lux/control/enum;Enum lux;Int)`
@@ -1815,17 +2516,14 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 #####Int/Eq
 `(lux/control/eq;Eq lux;Int)`
 
+#####Int/Hash
+`(lux/control/hash;Hash lux;Int)`
+
 #####Int/Number
 `(lux/control/number;Number lux;Int)`
 
 #####Int/Ord
 `(lux/control/ord;Ord lux;Int)`
-
-#####Int/Read
-`(lux/control/read;Read lux;Int)`
-
-#####Int/Show
-`(lux/control/show;Show lux;Int)`
 
 #####IntAdd/Monoid
 `(lux/control/monoid;Monoid lux;Int)`
@@ -1842,20 +2540,20 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 #####Real/Bounded
 `(lux/control/bounded;Bounded lux;Real)`
 
+#####Real/Codec@Text
+`(lux/control/codec;Codec lux;Text lux;Real)`
+
 #####Real/Eq
 `(lux/control/eq;Eq lux;Real)`
+
+#####Real/Hash
+`(lux/control/hash;Hash lux;Real)`
 
 #####Real/Number
 `(lux/control/number;Number lux;Real)`
 
 #####Real/Ord
 `(lux/control/ord;Ord lux;Real)`
-
-#####Real/Read
-`(lux/control/read;Read lux;Real)`
-
-#####Real/Show
-`(lux/control/show;Show lux;Real)`
 
 #####RealAdd/Monoid
 `(lux/control/monoid;Monoid lux;Real)`
@@ -1870,23 +2568,11 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 `(lux/control/monoid;Monoid lux;Real)`
 
 ###Values
-#####(->int n)
-`(-> lux;Real lux;Int)`
-
-#####(->real n)
-`(-> lux;Int lux;Real)`
-
 #####(binary->int repr)
 `(-> lux;Text (lux/data/error;Error lux;Int))`
 
 #####(hex->int repr)
 `(-> lux;Text (lux/data/error;Error lux;Int))`
-
-#####i-max
-`(-> lux;Int lux;Int lux;Int)`
-
-#####i-min
-`(-> lux;Int lux;Int lux;Int)`
 
 #####(int->binary value)
 `(-> lux;Int lux;Text)`
@@ -1900,31 +2586,12 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 #####(octal->int repr)
 `(-> lux;Text (lux/data/error;Error lux;Int))`
 
-#####r-max
-`(-> lux;Real lux;Real lux;Real)`
-
-#####r-min
-`(-> lux;Real lux;Real lux;Real)`
-
 #lux/data/product
-###Types
-#####Writer
-```
-(deftype (Writer l a)
-  [l a])
-```
 
 
 
-###Structs
-#####(Writer/Applicative mon)
-`(All [a] (-> (lux/control/monoid;Monoid a) (lux/control/applicative;Applicative (Writer a))))`
 
-#####Writer/Functor
-`(All [a] (lux/control/functor;Functor (Writer a)))`
 
-#####(Writer/Monad mon)
-`(All [a] (-> (lux/control/monoid;Monoid a) (lux/control/monad;Monad (Writer a))))`
 
 ###Values
 #####(curry f)
@@ -1932,9 +2599,6 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 
 #####(left xy)
 `(All [a b] (-> [a b] a))`
-
-#####(log x)
-`(All [a] (-> a (Writer a lux;Unit)))`
 
 #####(right xy)
 `(All [a b] (-> [a b] b))`
@@ -1945,6 +2609,100 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 #####(uncurry f)
 `(All [a b c] (-> (-> a b c) [a b] c))`
 
+#lux/data/queue
+###Types
+#####Queue
+```
+(type: (Queue a)
+  {#front (lux;List a)
+   #rear (lux;List a)})
+```
+
+
+
+###Structs
+#####(Queue/Eq a/Eq)
+`(All [a] (-> (lux/control/eq;Eq a) (lux/control/eq;Eq (Queue a))))`
+
+###Values
+#####(->List (\slots [#front #rear]))
+`(All [a] (-> (Queue a) (lux;List a)))`
+
+#####(dequeue queue)
+`(All [a] (-> (Queue a) (Queue a)))`
+
+#####empty
+`Queue`
+
+#####empty?
+`(All [a] (-> (Queue a) lux;Bool))`
+
+#####(enqueue val queue)
+`(All [a] (-> a (Queue a) (Queue a)))`
+
+#####(enqueued? a/Eq member (\slots [#front #rear]))
+`(All [a] (-> (lux/control/eq;Eq a) a (Queue a) lux;Bool))`
+
+#####peek
+`(All [a] (-> (Queue a) (lux;Maybe a)))`
+
+#####(size (\slots [#front #rear]))
+`(All [a] (-> (Queue a) lux;Int))`
+
+#lux/data/set
+###Types
+#####Set
+```
+(type: (Set a)
+  (lux/data/dict;Dict a a))
+```
+
+
+
+###Structs
+#####Set/Eq
+`(All [a] (lux/control/eq;Eq (Set a)))`
+
+#####Set/Hash
+`(All [a] (lux/control/hash;Hash (Set a)))`
+
+###Values
+#####->List
+`(All [a] (-> (Set a) (lux;List a)))`
+
+#####(->Set a/Hash xs)
+`(All [a] (-> (lux/control/hash;Hash a) (lux;List a) (Set a)))`
+
+#####(add elem set)
+`(All [a] (-> a (Set a) (Set a)))`
+
+#####(difference subs base)
+`(All [a] (-> (Set a) (Set a) (Set a)))`
+
+#####(intersection filter base)
+`(All [a] (-> (Set a) (Set a) (Set a)))`
+
+#####member?
+`(All [a] (-> a (Set a) lux;Bool))`
+
+#####new
+`(All [a] (-> (lux/control/hash;Hash a) (Set a)))`
+
+#####remove
+`(All [a] (-> a (Set a) (Set a)))`
+
+#####size
+`(All [a] (-> (Set a) lux;Int))`
+
+#####(sub? super sub)
+`(All [a] (-> (Set a) (Set a) lux;Bool))`
+
+#####super?
+`(All [a] (-> (Set a) (Set a) lux;Bool))`
+
+#####union
+`(All [a] (-> (Set a) (Set a) (Set a)))`
+
 #lux/data/sum
 
 
@@ -1953,7 +2711,7 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 
 
 ###Values
-#####(either f g e)
+#####(either f g s)
 `(All [a b c] (-> (-> a c) (-> b c) (| a b) c))`
 
 #####(left value)
@@ -1974,16 +2732,17 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 #lux/data/text
 
 
-###Macros
-#####<>
-```
-## Text interpolation as a macro.
-(<> "Static part \\"#{static}\\" doesn't match URI: #{uri}")
-```
+
 
 ###Structs
+#####Text/Codec@Text
+`(lux/control/codec;Codec lux;Text lux;Text)`
+
 #####Text/Eq
 `(lux/control/eq;Eq lux;Text)`
+
+#####Text/Hash
+`(lux/control/hash;Hash lux;Text)`
 
 #####Text/Monoid
 `(lux/control/monoid;Monoid lux;Text)`
@@ -1991,21 +2750,24 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 #####Text/Ord
 `(lux/control/ord;Ord lux;Text)`
 
-#####Text/Show
-`(lux/control/show;Show lux;Text)`
-
 ###Values
 #####(at idx x)
 `(-> lux;Int lux;Text (lux;Maybe lux;Char))`
 
-#####(concat texts)
+#####concat
 `(-> (lux;List lux;Text) lux;Text)`
 
-#####(contains? subtext text)
+#####(contains? sub text)
 `(-> lux;Text lux;Text lux;Bool)`
 
 #####(empty? text)
 `(-> lux;Text lux;Bool)`
+
+#####(enclose [left right] content)
+`(-> [lux;Text lux;Text] lux;Text lux;Text)`
+
+#####(enclose' boundary content)
+`(-> lux;Text lux;Text lux;Text)`
 
 #####(ends-with? postfix x)
 `(-> lux;Text lux;Text lux;Bool)`
@@ -2064,6 +2826,79 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 #####(upper-case x)
 `(-> lux;Text lux;Text)`
 
+#lux/data/text/format
+
+
+###Macros
+#####<>
+```
+## Text interpolation as a macro.
+(<> "Static part " (%t static) " doesn't match URI: " uri)
+```
+
+
+
+###Values
+#####(%b value)
+`(-> lux;Bool lux;Text)`
+
+#####(%c value)
+`(-> lux;Char lux;Text)`
+
+#####(%i value)
+`(-> lux;Int lux;Text)`
+
+#####(%r value)
+`(-> lux;Real lux;Text)`
+
+#####(%t value)
+`(-> lux;Text lux;Text)`
+
+#lux/data/vector
+###Types
+#####Vector
+```
+(type: (Vector a)
+  {#level Level
+   #size lux;Int
+   #root (Node a)
+   #tail (Node a)})
+```
+
+
+
+###Structs
+#####(Vector/Eq a/Eq)
+`(All [a] (-> (lux/control/eq;Eq a) (lux/control/eq;Eq (Vector a))))`
+
+###Values
+#####(->List vec)
+`(All [a] (-> (Vector a) (lux;List a)))`
+
+#####(add val vec)
+`(All [a] (-> a (Vector a) (Vector a)))`
+
+#####(at idx vec)
+`(All [a] (-> Index (Vector a) (lux;Maybe a)))`
+
+#####empty
+`Vector`
+
+#####empty?
+`(All [a] (-> (Vector a) lux;Bool))`
+
+#####(member? a/Eq val vec)
+`(All [a] (-> (lux/control/eq;Eq a) a (Vector a) lux;Bool))`
+
+#####(pop vec)
+`(All [a] (-> (Vector a) (Vector a)))`
+
+#####(put idx val vec)
+`(All [a] (-> Index a (Vector a) (lux;Maybe (Vector a))))`
+
+#####size
+`(All [a] (-> (Vector a) lux;Int))`
+
 #lux/hack
 
 
@@ -2074,16 +2909,36 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 (: Dinosaur (:!! (list 1 2 3)))
 ```
 
+#####@
+```
+## Given some text, appends to it a prefix for identifying where the text comes from.
+## For example:
+(@ (<> "User: " user-id))
+
+## Would be the same as:
+(<> "[the-module,the-line,the-column] " (<> "User: " user-id))
+```
+
+#####debug-type-of
+```
+Logs the type of a local binding or a global def, at compile-time.
+```
+
 #####error
 ```
 ## Causes an error, with the given error message.
 (error "OH NO!")
 ```
 
+#####type-of
+```
+Given a local binding or a global def, looks-up and returns it's type.
+```
+
 #####undefined
 ```
 ## Meant to be used as a stand-in for functions with undefined implementations.
-(def (square x)
+(def: (square x)
   (-> Int Int)
   (undefined))
 ```
@@ -2096,10 +2951,52 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 
 #lux/host
 ###Types
-#####Array
+#####BooleanArray
 ```
-(deftype (Array a)
-  (^ #Array a))
+(type: BooleanArray
+  (^ [Z))
+```
+
+#####ByteArray
+```
+(type: ByteArray
+  (^ [B))
+```
+
+#####CharArray
+```
+(type: CharArray
+  (^ [C))
+```
+
+#####DoubleArray
+```
+(type: DoubleArray
+  (^ [D))
+```
+
+#####FloatArray
+```
+(type: FloatArray
+  (^ [F))
+```
+
+#####IntArray
+```
+(type: IntArray
+  (^ [I))
+```
+
+#####LongArray
+```
+(type: LongArray
+  (^ [J))
+```
+
+#####ShortArray
+```
+(type: ShortArray
+  (^ [S))
 ```
 
 ###Macros
@@ -2133,6 +3030,12 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 (#lux;Some"YOLO")
 ```
 
+#####@class
+```
+## Loads the class a a Class object.
+(@class java.lang.String)
+```
+
 #####array
 ```
 ## Create an array of the given type, with the given size.
@@ -2157,11 +3060,11 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 (array-store 10 my-object my-array)
 ```
 
-#####defclass
+#####class:
 ```
 ## Allows defining JVM classes in Lux code.
 ## For example:
-(defclass #final (JvmAsync A) []
+(class: #final (JvmAsync A) []
 
   (#private resolved boolean)
   (#private datum A)
@@ -2169,34 +3072,34 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 
   (#public new [] [] []
            (exec (:= .resolved false)
-             (:= .waitingList (ArrayList::new []))
+             (:= .waitingList (ArrayList/:new []))
              []))
   (#public resolve [] [(value A)] boolean
            (let [container (.new! [])]
-             (locking _jvm_this
+             (synchronized _jvm_this
                (if .resolved
                  false
                  (exec (:= .datum value)
                    (:= .resolved true)
                    (let [sleepers .waitingList
-                         sleepers-count (java.util.List::size [] sleepers)]
+                         sleepers-count (java.util.List/:size [] sleepers)]
                      (map (lambda [idx]
-                            (let [sleeper (java.util.List::get [(l2i idx)] sleepers)]
-                              (Executor::execute [(@runnable (lux.Function::apply [(:! Object value)] sleeper))]
-                                                 executor)))
+                            (let [sleeper (java.util.List/:get [(l2i idx)] sleepers)]
+                              (Executor.execute [(@runnable (lux.Function.apply [(:! Object value)] sleeper))]
+                                executor)))
                           (range 0 (dec (i2l sleepers-count)))))
                    (:= .waitingList (null))
                    true)))))
   (#public poll [] [] A
            .datum)
   (#public wasResolved [] [] boolean
-           (locking _jvm_this
+           (synchronized _jvm_this
              .resolved))
   (#public waitOn [] [(callback lux.Function)] void
-           (locking _jvm_this
+           (synchronized _jvm_this
              (exec (if .resolved
-                     (lux.Function::apply [(:! Object .datum)] callback)
-                     (:! Object (java.util.List::add [callback] .waitingList)))
+                     (lux.Function.apply [(:! Object .datum)] callback)
+                     (:! Object (java.util.List/:add [callback] .waitingList)))
                [])))
   (#public #static make [A] [(value A)] (lux.concurrency.async.JvmAsync A)
            (let [container (.new! [])]
@@ -2213,29 +3116,26 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 ## (.resolve! container [value]) for calling the "resolve" method.
 ```
 
-#####definterface
-
-
 #####do-to
 ```
 ## Call a variety of methods on an object; then return the object.
 (do-to vreq
-  (HttpServerRequest::setExpectMultipart [true])
-  (ReadStream::handler [(object [(Handler Buffer)]
+  (HttpServerRequest.setExpectMultipart [true])
+  (ReadStream.handler [(object [(Handler Buffer)]
                           []
-                          (#override (Handler A) handle [] [(buffer A)] void
-                                     (run-io (do IO/Monad
-                                               [_ (frplux;write(Buffer::getBytes [] buffer) body)]
-                                               (wrap [])))))])
+                          ((Handler A) handle [] [(buffer A)] void
+                           (lux/codata/io;run(do IO/Monad
+                                     [_ (write (Buffer.getBytes [] buffer) body)]
+                                     (wrap [])))))])
 
-  (ReadStream::endHandler [[(object [(Handler Void)]
+  (ReadStream.endHandler [[(object [(Handler Void)]
                               []
-                              (#override (Handler A) handle [] [(_ A)] void
-                                         (exec (do Async/Monad
-                                                 [#let [_ (run-io (frplux;closebody))]
-                                                  response (handler (request$ vreq body))]
-                                                 (respond! response vreq))
-                                           [])))]]))
+                              ((Handler A) handle [] [(_ A)] void
+                               (exec (do Async/Monad
+                                       [#let [_ (lux/codata/io;run(close body))]
+                                        response (handler (request$ vreq body))]
+                                       (respond! response vreq))
+                                 [])))]]))
 ```
 
 #####instance?
@@ -2244,6 +3144,9 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 ## Caveat emptor: Can't check for polymorphism, so avoid using parameterized classes.
 (instance? String "YOLO")
 ```
+
+#####interface:
+
 
 #####jvm-import
 ```
@@ -2294,18 +3197,9 @@ Represents values produced by asynchronous computations (unlike IO, which is syn
 
 (Object::equals [other-object] my-object)
 
-(java.util.List::size [] my-list)
+(java.util.List/:size [] my-list)
 
 Character$UnicodeScript::LATIN
-```
-
-#####locking
-```
-## Evaluates body, while holding a lock on a given object.
-(locking object-to-be-locked
-  (exec (do-something ...)
-    (do-something-else ...)
-    (finish-the-computation ...)))
 ```
 
 #####null
@@ -2336,28 +3230,18 @@ false
 ## An optional super-class can be specified before the 1st vector. If not specified, java.lang.Object will be assumed.
 (object [java.lang.Runnable]
   []
-  (#override java.lang.Runnable run [] [] void
-             (exec (do-something some-input)
-               [])))
+  (java.lang.Runnable run [] [] void
+                      (exec (do-something some-input)
+                        [])))
 ```
 
-#####program
+#####synchronized
 ```
-## Defines the entry-point to a program (similar to the "main" function/method in other programming languages).
-## Can take a list of all the input parameters to the program, or can destructure them using CLI-option combinators from the lux/cli module.
-(program all-args
-  (do IO/Monad
-    [foo init-program
-     bar (do-something all-args)]
-    (wrap [])))
-
-(program (name)
-  (io (log! (Text:++ "Hello, " name))))
-
-(program ([config config^])
-  (do IO/Monad
-    [data (init-program config)]
-    (do-something data)))
+## Evaluates body, while holding a lock on a given object.
+(synchronized object-to-be-locked
+  (exec (do-something ...)
+    (do-something-else ...)
+    (finish-the-computation ...)))
 ```
 
 #####try
@@ -2598,6 +3482,8 @@ java.lang.Integer
 #lux/math
 
 
+###Macros
+#####infix
 
 
 
@@ -2618,14 +3504,14 @@ java.lang.Integer
 #####(atan n)
 `(-> lux;Real lux;Real)`
 
-#####(atan2 x y)
+#####(atan2 param subject)
 `(-> lux;Real lux;Real lux;Real)`
 
 #####(cbrt n)
 `(-> lux;Real lux;Real)`
 
 #####(ceil n)
-`(-> lux;Real lux;Real)`
+`(-> lux;Real lux;Int)`
 
 #####(cos n)
 `(-> lux;Real lux;Real)`
@@ -2640,7 +3526,7 @@ java.lang.Integer
 `(-> lux;Real lux;Real)`
 
 #####(floor n)
-`(-> lux;Real lux;Real)`
+`(-> lux;Real lux;Int)`
 
 #####(gcd a b)
 ```
@@ -2660,7 +3546,7 @@ Least Common Multiple.
 #####pi
 `lux;Real`
 
-#####(pow x y)
+#####(pow param subject)
 `(-> lux;Real lux;Real lux;Real)`
 
 #####(round n)
@@ -2691,7 +3577,7 @@ Least Common Multiple.
 #####with-gensyms
 ```
 ## Creates new symbols and offers them to the body expression.
-(defsyntax #export (locking lock body)
+(syntax: #export (synchronized lock body)
   (with-gensyms [g!lock g!body g!_]
     (wrap (list (` (let [(~ g!lock) (~ lock)
                          (~ g!_) (lux;_jvm_monitorenter(~ g!lock))
@@ -2711,10 +3597,10 @@ Least Common Multiple.
 `(lux/control/monad;Monad lux;Lux)`
 
 ###Values
-#####(def-meta [v-prefix v-name] state)
+#####(def-meta [v-prefix v-name])
 `(-> lux;Ident (lux;Lux (lux;Maybe lux;DefData)))`
 
-#####(defs module-name state)
+#####(defs module-name)
 `(-> lux;Text (lux;Lux (lux;List [lux;Text lux;DefData])))`
 
 #####(doc meta)
@@ -2723,25 +3609,22 @@ Least Common Multiple.
 #####export?
 `(-> lux;DefMeta lux;Bool)`
 
-#####(exported-defs module state)
-`(-> lux;Text (lux;Lux (lux;List lux;Text)))`
-
 #####(exports module-name)
 `(-> lux;Text (lux;Lux (lux;List [lux;Text lux;DefData])))`
 
 #####(fail msg)
 `(All [a] (-> lux;Text (lux;Lux a)))`
 
-#####(find-in-defs name state)
+#####(find-in-defs name)
 `(-> lux;Ident lux;Compiler (lux;Maybe lux;Type))`
 
-#####(find-in-env name state)
+#####(find-in-env name)
 `(-> lux;Text lux;Compiler (lux;Maybe lux;Type))`
 
 #####(find-macro ident)
 `(-> lux;Ident (lux;Lux (lux;Maybe lux;Macro)))`
 
-#####(find-module name state)
+#####(find-module name)
 `(-> lux;Text (lux;Lux lux;Module))`
 
 #####(find-type name)
@@ -2756,7 +3639,7 @@ Least Common Multiple.
 #####(func-args meta)
 `(-> lux;DefMeta (lux;List lux;Text))`
 
-#####(gensym prefix state)
+#####(gensym prefix)
 `(-> lux;Text (lux;Lux lux;AST))`
 
 #####(get-bool-meta tag meta)
@@ -2786,7 +3669,7 @@ Least Common Multiple.
 #####(get-meta tag meta)
 `(-> lux;Ident lux;DefMeta (lux;Maybe lux;DefMetaValue))`
 
-#####(get-module-name state)
+#####get-module-name
 `(lux;Lux lux;Text)`
 
 #####(get-real-meta tag meta)
@@ -2794,6 +3677,9 @@ Least Common Multiple.
 
 #####(get-text-meta tag meta)
 `(-> lux;Ident lux;DefMeta (lux;Maybe lux;Text))`
+
+#####hidden?
+`(-> lux;DefMeta lux;Bool)`
 
 #####(imported-modules module-name)
 `(-> lux;Text (lux;Lux (lux;List lux;Text)))`
@@ -2813,16 +3699,19 @@ Least Common Multiple.
 #####macro?
 `(-> lux;DefMeta lux;Bool)`
 
-#####(module-exists? module state)
+#####(module-exists? module)
 `(-> lux;Text (lux;Lux lux;Bool))`
 
-#####(modules state)
+#####modules
 `(lux;Lux (lux;List lux;Text))`
 
 #####(normalize ident)
 `(-> lux;Ident (lux;Lux lux;Ident))`
 
-#####(run-lux compiler action)
+#####(run compiler action)
+`(All [a] (-> lux;Compiler (lux;Lux a) (lux/data/error;Error a)))`
+
+#####(run' compiler action)
 `(All [a] (-> lux;Compiler (lux;Lux a) (lux/data/error;Error [lux;Compiler a])))`
 
 #####sig?
@@ -2843,6 +3732,9 @@ Least Common Multiple.
 #####type?
 `(-> lux;DefMeta lux;Bool)`
 
+#####(||^ left right)
+`(All [a] (-> (lux;Lux a) (lux;Lux a) (lux;Lux a)))`
+
 #lux/meta/ast
 
 
@@ -2852,15 +3744,15 @@ Least Common Multiple.
 #####AST/Eq
 `(lux/control/eq;Eq lux;AST)`
 
-#####AST/Show
-`(lux/control/show;Show lux;AST)`
-
 ###Values
 #####(bool x)
 `(-> lux;Bool lux;AST)`
 
 #####(char x)
 `(-> lux;Char lux;AST)`
+
+#####(encode-ast ast)
+`(-> lux;AST lux;Text)`
 
 #####(form x)
 `(-> (lux;List lux;AST) lux;AST)`
@@ -2892,172 +3784,300 @@ Least Common Multiple.
 #####(tuple x)
 `(-> (lux;List lux;AST) lux;AST)`
 
+#lux/meta/poly
+###Types
+#####Env
+```
+(type: Env
+  (lux/data/dict;Dict lux;Int lux;AST))
+```
+
+#####Matcher
+```
+(type: (Matcher a)
+  (-> lux;Type (lux;Lux a)))
+```
+
+###Macros
+#####derived:
+
+
+#####poly:
+
+
+
+
+###Values
+#####(apply^ :type:)
+`(Matcher [lux;Type (lux;List lux;Type)])`
+
+#####(bool^ :type:)
+`(Matcher lux;Unit)`
+
+#####(bound^ env :type:)
+`(-> Env (Matcher lux;AST))`
+
+#####(char^ :type:)
+`(Matcher lux;Unit)`
+
+#####(extend-env type-func type-vars env)
+`(-> lux;AST (lux;List lux;AST) Env Env)`
+
+#####(int^ :type:)
+`(Matcher lux;Unit)`
+
+#####(list^ :type:)
+`(Matcher lux;Type)`
+
+#####(maybe^ :type:)
+`(Matcher lux;Type)`
+
+#####(polymorphic^ :type:)
+`(Matcher [lux;Int lux;Type])`
+
+#####(prod+^ :type:)
+`(Matcher (lux;List lux;Type))`
+
+#####(prod^ :type:)
+`(Matcher [lux;Type lux;Type])`
+
+#####(real^ :type:)
+`(Matcher lux;Unit)`
+
+#####(record^ :type:)
+`(Matcher [(lux;List lux;AST) (lux;List [lux;Ident lux;Type])])`
+
+#####(sum+^ :type:)
+`(Matcher (lux;List lux;Type))`
+
+#####(sum^ :type:)
+`(Matcher [lux;Type lux;Type])`
+
+#####(tagged^ :type:)
+`(Matcher [(lux;List lux;Ident) lux;Type])`
+
+#####(text^ :type:)
+`(Matcher lux;Unit)`
+
+#####(tuple^ :type:)
+`(Matcher [(lux;List lux;AST) (lux;List lux;Type)])`
+
+#####unit^
+`(Matcher lux;Unit)`
+
+#####(variant^ :type:)
+`(Matcher [(lux;List lux;AST) (lux;List [lux;Ident lux;Type])])`
+
 #lux/meta/syntax
 ###Types
-#####Parser
+#####Syntax
 ```
-(deftype (Parser a)
+(type: (Syntax a)
   (-> (lux;List lux;AST) (lux/data/error;Error [(lux;List lux;AST) a])))
 ```
 
 ###Macros
-#####defsyntax
+#####syntax:
 ```
-## A more advanced way to define macros than defmacro.
+## A more advanced way to define macros than macro:.
 ## The inputs to the macro can be parsed in complex ways through the use of syntax parsers.
 ## The macro body is also (implicitly) run in the Lux/Monad, to save some typing.
 ## Also, the compiler state can be accessed through the *state* binding.
-(defsyntax #export (object [#let [imports (class-imports *state*)]]
-                     [#let [class-vars (list)]]
-                     [super (?^ (super-class-decl^ imports class-vars))]
-                     [interfaces (tuple^ (*^ (super-class-decl^ imports class-vars)))]
-                     [constructor-args (constructor-args^ imports class-vars)]
-                     [methods (*^ (overriden-method-def^ imports))])
-  (let [=super (super-class-decl$ (? object-super-class super))
-        =interfaces (map super-class-decl$ interfaces)
-        =methods (map (method-def$ id) methods)]
-    (wrap (list (` (lux;_jvm_anon-class(~ =super)
-                                     [(~@ =interfaces)]
-                                     [(~@ (map constructor-arg$ constructor-args))]
-                                     [(~@ =methods)]))))))
+(syntax: #export (object [#let [imports (class-imports *state*)]]
+                   [#let [class-vars (list)]]
+                   [super (?^ (super-class-decl^ imports class-vars))]
+                   [interfaces (tuple^ (*^ (super-class-decl^ imports class-vars)))]
+                   [constructor-args (constructor-args^ imports class-vars)]
+                   [methods (*^ (overriden-method-def^ imports))])
+  (let [def-code ($_ Text/++ "anon-class:"
+                     (spaced (list (super-class-decl$ (? object-super-class super))
+                                   (with-brackets (spaced (map super-class-decl$ interfaces)))
+                                   (with-brackets (spaced (map constructor-arg$ constructor-args)))
+                                   (with-brackets (spaced (map (method-def$ id) methods))))))]
+    (wrap (list (` (lux;_lux_proc["jvm" (~ (lux/meta/ast;textdef-code))] []))))))
 ```
 
 ###Structs
-#####Parser/Applicative
-`(lux/control/applicative;Applicative Parser)`
+#####Syntax/Applicative
+`(lux/control/applicative;Applicative Syntax)`
 
-#####Parser/Functor
-`(lux/control/functor;Functor Parser)`
+#####Syntax/Functor
+`(lux/control/functor;Functor Syntax)`
 
-#####Parser/Monad
-`(lux/control/monad;Monad Parser)`
+#####Syntax/Monad
+`(lux/control/monad;Monad Syntax)`
 
 ###Values
 #####(&^ p1 p2)
-`(All [a b] (-> (Parser a) (Parser b) (Parser [a b])))`
+```
+Sequencing combinator.
+```
+`(All [a b] (-> (Syntax a) (Syntax b) (Syntax [a b])))`
 
-#####(*^ p tokens)
-`(All [a] (-> (Parser a) (Parser (lux;List a))))`
+#####(*^ p)
+```
+0-or-more combinator.
+```
+`(All [a] (-> (Syntax a) (Syntax (lux;List a))))`
 
 #####(+^ p)
-`(All [a] (-> (Parser a) (Parser (lux;List a))))`
+```
+1-or-more combinator.
+```
+`(All [a] (-> (Syntax a) (Syntax (lux;List a))))`
 
-#####(?^ p tokens)
-`(All [a] (-> (Parser a) (Parser (lux;Maybe a))))`
+#####(?^ p)
+```
+Optionality combinator.
+```
+`(All [a] (-> (Syntax a) (Syntax (lux;Maybe a))))`
 
-#####(assert^ v message tokens)
-`(-> lux;Bool lux;Text (Parser lux;Unit))`
+#####(assert^ v message)
+`(-> lux;Bool lux;Text (Syntax lux;Unit))`
+
+#####(at-least^ n p)
+`(All [a] (-> lux;Int (Syntax a) (Syntax (lux;List a))))`
+
+#####(at-most^ n p)
+`(All [a] (-> lux;Int (Syntax a) (Syntax (lux;List a))))`
 
 #####(between^ from to p)
-`(All [a] (-> lux;Int lux;Int (Parser a) (Parser (lux;List a))))`
+`(All [a] (-> lux;Int lux;Int (Syntax a) (Syntax (lux;List a))))`
 
-#####(bool!^ v tokens)
-`(-> lux;Bool (Parser lux;Unit))`
+#####(bool!^ v)
+`(-> lux;Bool (Syntax lux;Unit))`
 
-#####(bool?^ v tokens)
-`(-> lux;Bool (Parser lux;Bool))`
+#####(bool?^ v)
+`(-> lux;Bool (Syntax lux;Bool))`
 
-#####(bool^ tokens)
-`(Parser lux;Bool)`
+#####bool^
+`(Syntax lux;Bool)`
 
-#####(char!^ v tokens)
-`(-> lux;Char (Parser lux;Unit))`
+#####(char!^ v)
+`(-> lux;Char (Syntax lux;Unit))`
 
-#####(char?^ v tokens)
-`(-> lux;Char (Parser lux;Bool))`
+#####(char?^ v)
+`(-> lux;Char (Syntax lux;Bool))`
 
-#####(char^ tokens)
-`(Parser lux;Char)`
+#####char^
+`(Syntax lux;Char)`
 
-#####(count^ n p)
-`(All [a] (-> lux;Int (Parser a) (Parser (lux;List a))))`
+#####(default^ value parser)
+```
+If the given parser fails, returns the default value.
+```
+`(All [a] (-> a (Syntax a) (Syntax a)))`
 
-#####(end^ tokens)
-`(Parser lux;Unit)`
+#####end!^
+```
+Ensures there are no more inputs.
+```
+`(Syntax lux;Unit)`
 
-#####(form^ p tokens)
-`(All [a] (-> (Parser a) (Parser a)))`
+#####end?^
+```
+Checks whether there are no more inputs.
+```
+`(Syntax lux;Bool)`
 
-#####(id^ tokens)
-`(Parser lux;AST)`
+#####(exactly^ n p)
+`(All [a] (-> lux;Int (Syntax a) (Syntax (lux;List a))))`
 
-#####(int!^ v tokens)
-`(-> lux;Int (Parser lux;Unit))`
+#####(fail^ message)
+`(All [a] (-> lux;Text (Syntax a)))`
 
-#####(int?^ v tokens)
-`(-> lux;Int (Parser lux;Bool))`
+#####(form^ p)
+`(All [a] (-> (Syntax a) (Syntax a)))`
 
-#####(int^ tokens)
-`(Parser lux;Int)`
+#####id^
+```
+Just returns the next input without applying any logic.
+```
+`(Syntax lux;AST)`
 
-#####(local-symbol^ tokens)
-`(Parser lux;Text)`
+#####(int!^ v)
+`(-> lux;Int (Syntax lux;Unit))`
 
-#####(local-tag^ tokens)
-`(Parser lux;Text)`
+#####(int?^ v)
+`(-> lux;Int (Syntax lux;Bool))`
+
+#####int^
+`(Syntax lux;Int)`
+
+#####local-symbol^
+`(Syntax lux;Text)`
+
+#####local-tag^
+`(Syntax lux;Text)`
 
 #####nat^
-`(Parser lux;Int)`
+`(Syntax lux;Int)`
 
 #####(not^ p)
-`(All [a] (-> (Parser a) (Parser lux;Unit)))`
+`(All [a] (-> (Syntax a) (Syntax lux;Unit)))`
 
-#####(real!^ v tokens)
-`(-> lux;Real (Parser lux;Unit))`
+#####(real!^ v)
+`(-> lux;Real (Syntax lux;Unit))`
 
-#####(real?^ v tokens)
-`(-> lux;Real (Parser lux;Bool))`
+#####(real?^ v)
+`(-> lux;Real (Syntax lux;Bool))`
 
-#####(real^ tokens)
-`(Parser lux;Real)`
+#####real^
+`(Syntax lux;Real)`
 
-#####(record^ p tokens)
-`(All [a] (-> (Parser a) (Parser a)))`
+#####(record^ p)
+`(All [a] (-> (Syntax a) (Syntax a)))`
 
-#####(run-parser p tokens)
-`(All [a] (-> (Parser a) (lux;List lux;AST) (lux/data/error;Error [(lux;List lux;AST) a])))`
+#####(run p tokens)
+`(All [a] (-> (Syntax a) (lux;List lux;AST) (lux/data/error;Error [(lux;List lux;AST) a])))`
 
 #####(sep-by^ sep p)
-`(All [a b] (-> (Parser b) (Parser a) (Parser (lux;List a))))`
+```
+Parsers instances of 'p' that are separated by instances of 'sep'.
+```
+`(All [a b] (-> (Syntax b) (Syntax a) (Syntax (lux;List a))))`
 
-#####(symbol!^ v tokens)
-`(-> lux;Ident (Parser lux;Unit))`
+#####(symbol!^ v)
+`(-> lux;Ident (Syntax lux;Unit))`
 
-#####(symbol?^ v tokens)
-`(-> lux;Ident (Parser lux;Bool))`
+#####(symbol?^ v)
+`(-> lux;Ident (Syntax lux;Bool))`
 
-#####(symbol^ tokens)
-`(Parser lux;Ident)`
+#####symbol^
+`(Syntax lux;Ident)`
 
-#####(tag!^ v tokens)
-`(-> lux;Ident (Parser lux;Unit))`
+#####(tag!^ v)
+`(-> lux;Ident (Syntax lux;Unit))`
 
-#####(tag?^ v tokens)
-`(-> lux;Ident (Parser lux;Bool))`
+#####(tag?^ v)
+`(-> lux;Ident (Syntax lux;Bool))`
 
-#####(tag^ tokens)
-`(Parser lux;Ident)`
+#####tag^
+`(Syntax lux;Ident)`
 
-#####(text!^ v tokens)
-`(-> lux;Text (Parser lux;Unit))`
+#####(text!^ v)
+`(-> lux;Text (Syntax lux;Unit))`
 
-#####(text?^ v tokens)
-`(-> lux;Text (Parser lux;Bool))`
+#####(text?^ v)
+`(-> lux;Text (Syntax lux;Bool))`
 
-#####(text^ tokens)
-`(Parser lux;Text)`
+#####text^
+`(Syntax lux;Text)`
 
-#####(tuple^ p tokens)
-`(All [a] (-> (Parser a) (Parser a)))`
+#####(tuple^ p)
+`(All [a] (-> (Syntax a) (Syntax a)))`
 
-#####(up-to^ n p)
-`(All [a] (-> lux;Int (Parser a) (Parser (lux;List a))))`
+#####(|^ p1 p2)
+```
+Heterogeneous alternative combinator.
+```
+`(All [a b] (-> (Syntax a) (Syntax b) (Syntax (| a b))))`
 
-#####(|^ p1 p2 tokens)
-`(All [a b] (-> (Parser a) (Parser b) (Parser (| a b))))`
-
-#####(||^ ps tokens)
-`(All [a] (-> (lux;List (Parser a)) (Parser a)))`
+#####(||^ pl pr)
+```
+Homogeneous alternative combinator.
+```
+`(All [a] (-> (Syntax a) (Syntax a) (Syntax a)))`
 
 #lux/meta/type
 
@@ -3068,9 +4088,203 @@ Least Common Multiple.
 #####Type/Eq
 `(lux/control/eq;Eq lux;Type)`
 
-#####Type/Show
-`(lux/control/show;Show lux;Type)`
-
 ###Values
+#####(->AST type)
+`(-> lux;Type lux;AST)`
+
 #####(apply-type type-fun param)
 `(-> lux;Type lux;Type (lux;Maybe lux;Type))`
+
+#####(encode-type type)
+`(-> lux;Type lux;Text)`
+
+#####(flatten-apply type)
+`(-> lux;Type [lux;Type (lux;List lux;Type)])`
+
+#####(flatten-function type)
+`(-> lux;Type [lux;Type (lux;List lux;Type)])`
+
+#####(flatten-prod type)
+`(-> lux;Type (lux;List lux;Type))`
+
+#####(flatten-sum type)
+`(-> lux;Type (lux;List lux;Type))`
+
+#####(un-alias type)
+`(-> lux;Type lux;Type)`
+
+#####(un-name type)
+`(-> lux;Type lux;Type)`
+
+#lux/pipe
+
+
+###Macros
+#####!>
+```
+## Loops for pipes.
+## Both the testing and calculating steps are pipes and must be given inside tuples.
+(|> 1
+    (!> [(< 10)]
+        [inc]))
+```
+
+#####%>
+```
+## Monadic pipes.
+## Each steps in the monadic computation is a pipe and must be given inside a tuple.
+(|> 5
+    (%> Id/Monad
+        [(* 3)]
+        [(+ 4)]
+        [inc]))
+```
+
+#####?>
+```
+## Branching for pipes.
+## Both the tests and the bodies are piped-code, and must be given inside a tuple.
+## If a last else-pipe isn't given, the piped-argument will be used instead.
+(|> 5
+    (?> [even?] [(* 2)]
+        [odd?] [(* 3)]
+        [(_> -1)]))
+```
+
+#####@>
+```
+## Gives the name '@' to the piped-argument, within the given expression.
+(|> 5
+    (@> (+ @ @)))
+```
+
+#####_>
+```
+## Ignores the piped argument, and begins a new pipe.
+(|> 20
+    (* 3)
+    (+ 4)
+    (_> 0 inc))
+```
+
+#####case>
+```
+## Pattern-matching for pipes.
+## The bodies of each branch are NOT pipes; just regular values.
+(|> 5
+    (case> 0 "zero"
+           1 "one"
+           2 "two"
+           3 "three"
+           4 "four"
+           5 "five"
+           6 "six"
+           7 "seven"
+           8 "eight"
+           9 "nine"
+           _ "???"))
+```
+
+
+
+
+
+#lux/test
+###Types
+#####Test
+```
+(type: (Test a)
+  (lux/concurrency/async;Async (lux/data/error;Error a)))
+```
+
+###Macros
+#####match
+```
+## Runs an expression and pattern-matches against it using the given pattern.
+## If the pattern-matching succeeds, the test succeeds.
+(match 15 (|> 5
+              (?> [even?] [(* 2)]
+                  [odd?] [(* 3)])))
+```
+
+#####match+
+```
+## Same as "match", but the expression/source is expected to be of type (Test a).
+## That is, it's asynchronous and it may fail.
+## If, however, it succeeds, it's value will be pattern-matched against.
+(match+ 5 (commit (do STM/Monad
+                    [_ (write 5 _var)
+                     value (read _var)]
+                    (wrap (#lux;Rightvalue)))))
+```
+
+#####run-tests
+```
+## Runs all the tests defined on the current module, and in all imported modules.
+(run-tests)
+```
+
+#####should-fail
+```
+Verifies that a (Error a) computation fails.
+```
+
+#####should-pass
+```
+Verifies that a (Error a) computation succeeds/passes.
+```
+
+#####test-all
+```
+## Given a sequence of tests, runs them all sequentially, and succeeds if the all succeed.
+(test: "lux/pipe exports"
+  (test-all (match 1 (|> 20
+                         (* 3)
+                         (+ 4)
+                         (_> 0 inc)))
+            (match 10 (|> 5
+                          (@> (+ @ @))))
+            (match 15 (|> 5
+                          (?> [even?] [(* 2)]
+                              [odd?] [(* 3)]
+                              [(_> -1)])))))
+```
+
+#####test:
+```
+## Macro for definint tests.
+(test: "lux/pipe exports"
+  (test-all (match 1 (|> 20
+                         (* 3)
+                         (+ 4)
+                         (_> 0 inc)))
+            (match 10 (|> 5
+                          (@> (+ @ @))))
+            (match 15 (|> 5
+                          (?> [even?] [(* 2)]
+                              [odd?] [(* 3)]
+                              [(_> -1)])))))
+```
+
+###Structs
+#####Test/Applicative
+`(lux/control/applicative;Applicative Test)`
+
+#####Test/Functor
+`(lux/control/functor;Functor Test)`
+
+#####Test/Monad
+`(lux/control/monad;Monad Test)`
+
+###Values
+#####(->Test async)
+`(All [a] (-> (lux/concurrency/async;Async a) (Test a)))`
+
+#####(assert test message)
+`(-> lux;Bool lux;Text (Test lux;Unit))`
+
+#####(fail message)
+`(All [a] (-> lux;Text (Test a)))`
+
+#####(is test-result error-message)
+`(-> lux;Bool lux;Text (Test lux;Unit))`
